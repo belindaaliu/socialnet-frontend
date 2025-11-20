@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -12,16 +13,15 @@ export default function Register() {
     gender: "",
   });
 
-  const [errors, setErrors] = useState({}); // field-level errors
+  const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
+  const navigate = useNavigate();
 
-  // Password validation
   const validatePassword = (password) => {
     const regex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{6,50}$/;
     return regex.test(password);
   };
 
-  // Age validation
   const calculateAge = (birthday) => {
     const birthDate = new Date(birthday);
     const today = new Date();
@@ -36,7 +36,6 @@ export default function Register() {
     setErrors({});
     setGeneralError("");
 
-    // Client-side validations
     let newErrors = {};
     if (!form.username) newErrors.username = "Username is required.";
     if (!form.email) newErrors.email = "Email is required.";
@@ -57,17 +56,15 @@ export default function Register() {
 
     try {
       await api.post("/auth/register", form);
-      alert("Registration successful!");
+    
+      navigate("/login", { state: { registered: true } });
     } catch (err) {
       const msg = err.response?.data?.error || "Registration failed";
 
-      // Backend error handling
       if (msg.includes("Username")) {
         setErrors({ username: "Username already exists. Please choose another." });
       } else if (msg.includes("Email")) {
         setErrors({ email: "Email already registered. Try logging in or use a different email." });
-      } else if (msg.includes("Invalid email format")) {
-        setErrors({ email: "Please enter a valid email address." });
       } else {
         setGeneralError(msg);
       }
@@ -177,7 +174,7 @@ export default function Register() {
             ))}
           </div>
 
-          <button type="submit" className="btn btn-success w-100">
+           <button type="submit" className="btn btn-success w-100">
             Sign Up
           </button>
         </form>
