@@ -10,7 +10,7 @@ export default function Navbar({ user, logout }) {
           <img
             src="/logo.png"
             alt="logo"
-            style={{  height: "32px", verticalAlign: "middle", }}
+            style={{ height: "32px", verticalAlign: "middle" }}
           />
           <span
             style={{
@@ -19,7 +19,7 @@ export default function Navbar({ user, logout }) {
               position: "relative",
               top: "2px",
               color: "#225777",
-              }}
+            }}
           >
             angout
           </span>
@@ -52,40 +52,49 @@ export default function Navbar({ user, logout }) {
             {user && (
               <>
                 <li className="nav-item">
-                  <Link className="nav-link" to="/feed">Feed</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/profile/me">Profile</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/friends">Friends</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/notifications">Notifications</Link>
-                </li>
+                <Link className="nav-link d-flex align-items-center" to="/feed">
+                  <i className="bi bi-house fs-4"></i>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className="nav-link d-flex align-items-center" to="/notifications">
+                  <i className="bi bi-bell fs-4"></i>
+                </Link>
+              </li>
 
-                {/* Admin-only links */}
-                {user.role === "admin" && (
-                  <>
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/admin/dashboard">Admin Dashboard</Link>
-                    </li>
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/admin/users">Manage Users</Link>
-                    </li>
-                  </>
-                )}
 
-                <li className="nav-item">
+                {/* Profile dropdown */}
+                <li className="nav-item dropdown">
                   <button
-                    className="btn btn-link nav-link"
-                    onClick={() => {
-                      logout();
-                      navigate("/login");
-                    }}
+                    className="btn nav-link dropdown-toggle d-flex align-items-center"
+                    id="profileDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    style={{ border: "none", background: "transparent" }}
                   >
-                    Logout
+                    <img
+                      src={user.profilePic || "/default-avatar.png"}
+                      alt="profile"
+                      className="rounded-circle"
+                      style={{ width: "32px", height: "32px", objectFit: "cover" }}
+                    />
                   </button>
+                  <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li>
+                      <Link className="dropdown-item" to="/profile/me">Profile</Link>
+                    </li>
+                    <li>
+                      <button
+                        className="dropdown-item"
+                        onClick={() => {
+                          logout();
+                          navigate("/login");
+                        }}
+                      >
+                        Logout
+                      </button>
+                    </li>
+                  </ul>
                 </li>
               </>
             )}
