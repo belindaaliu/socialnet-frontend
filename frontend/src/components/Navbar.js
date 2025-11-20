@@ -7,7 +7,22 @@ export default function Navbar({ user, logout }) {
     <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div className="container-fluid">
         <Link className="navbar-brand fw-bold text-primary" to="/">
-          Hangout
+          <img
+            src="/logo.png"
+            alt="logo"
+            style={{  height: "32px", verticalAlign: "middle", }}
+          />
+          <span
+            style={{
+              fontSize: "24px",
+              lineHeight: "32px",
+              position: "relative",
+              top: "2px",
+              color: "#225777",
+              }}
+          >
+            angout
+          </span>
         </Link>
 
         <button

@@ -1,4 +1,5 @@
 import Navbar from "./components/Navbar";
+import Footer from "./components/footer";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -28,25 +29,31 @@ function App() {
     setUser(null);
   };
 
-  return (
+ return (
     <Router>
-      {/* Navbar always visible */}
-      <Navbar user={user} logout={logout} />
+      <div className="d-flex flex-column min-vh-100">
+        {/* Navbar always visible */}
+        <Navbar user={user} logout={logout} />
 
-      {/* Page routes */}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/register" element={<Register />} />
+        {/* Page routes */}
+        <main className="flex-grow-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login setUser={setUser} />} />
+            <Route path="/register" element={<Register />} />
 
-        <Route path="/profile/me" element={<UserProfile />} />
-        <Route path="/profile/:id" element={<UserProfile />} />
+            <Route path="/profile/me" element={<UserProfile />} />
+            <Route path="/profile/:id" element={<UserProfile />} />
 
-        <Route path="/profile/edit" element={<EditProfile />} />
+            <Route path="/profile/edit" element={<EditProfile />} />
 
-        <Route path="/friends" element={<Friends />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
+            <Route path="/friends" element={<Friends />} />
+            <Route path="/admin" element={<Admin />} />
+          </Routes>
+        </main>
+
+        <Footer />
+      </div>
     </Router>
   );
 }

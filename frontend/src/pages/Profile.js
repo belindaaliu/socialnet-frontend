@@ -43,7 +43,6 @@ export default function Profile() {
         </div>
 
         <p><strong>Gender:</strong> {user.gender}</p>
-        <p><strong>Pronoun:</strong> {user.pronoun}</p>
         <p><strong>Mobile:</strong> {user.mobile}</p>
         <p><strong>Location:</strong> {user.location}</p>
         <p><strong>Bio:</strong> {user.bio}</p>

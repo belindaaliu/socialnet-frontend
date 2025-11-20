@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
+
 
 export default function Profile() {
   const { id } = useParams(); // grabs :id from URL
@@ -8,6 +10,7 @@ export default function Profile() {
   const [form, setForm] = useState({});
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null); // for profile photo upload
+  const navigate = useNavigate();
 
   const isOwner = !id; // true if viewing /profile/me
 
@@ -34,6 +37,7 @@ export default function Profile() {
     try {
       await api.put(`/users/${user.id}`, form);
       setMessage("Profile updated successfully!");
+      navigate("/profile/me");
     } catch (err) {
       setMessage("Update failed.");
     }
@@ -133,15 +137,6 @@ export default function Profile() {
             <option value="Male">Male</option>
             <option value="Custom">Custom</option>
           </select>
-
-          <label className="form-label">Pronoun</label>
-          <input
-            type="text"
-            className="form-control mb-2"
-            value={form.pronoun || ""}
-            onChange={(e) => setForm({ ...form, pronoun: e.target.value })}
-            disabled={!isOwner}
-          />
 
           <label className="form-label">Custom Gender</label>
           <input
