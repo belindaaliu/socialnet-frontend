@@ -1,32 +1,29 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
-import { useNavigate } from "react-router-dom";
-
 
 export default function Profile() {
-  const { id } = useParams(); // grabs :id from URL
+  const { id } = useParams();
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({});
   const [message, setMessage] = useState("");
-  const [file, setFile] = useState(null); // for profile photo upload
+  const [file, setFile] = useState(null);
   const navigate = useNavigate();
 
-  const isOwner = !id; // true if viewing /profile/me
+  const isOwner = !id;
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const res = id
-          ? await api.get(`/users/${id}`) // public profile
-          : await api.get("/users/me");   // current user
+          ? await api.get(`/users/${id}`)
+          : await api.get("/users/me");
         setUser(res.data.user);
         setForm(res.data.user);
       } catch (err) {
         setMessage("Failed to load profile.");
       }
     };
-
     fetchProfile();
   }, [id]);
 
@@ -46,14 +43,13 @@ export default function Profile() {
   const handleUploadPhoto = async () => {
     if (!file) return setMessage("Please select a photo first.");
     const formData = new FormData();
-    formData.append("image", file); // must match multer field name
+    formData.append("image", file);
 
     try {
       const res = await api.post("/upload/profile-pic", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      // Update local state + localStorage
       const updatedUser = { ...user, profilePic: res.data.url };
       setUser(updatedUser);
       setForm(updatedUser);
@@ -67,33 +63,64 @@ export default function Profile() {
 
   if (!user) {
     return (
-      <div className="text-center mt-5">
+      <div style={{ textAlign: "center", marginTop: "5rem" }}>
         {message || "Loading profile..."}
       </div>
     );
   }
 
   return (
-    <div className="container mt-5">
-      <div className="card shadow p-4 mx-auto" style={{ maxWidth: "600px" }}>
-        <div className="text-center mb-4">
-        
+    <div
+      style={{
+        backgroundImage: 'url("/back.jpg")',
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        minHeight: "100vh",
+        paddingTop: "50px",
+        paddingBottom: "50px",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "600px",
+          margin: "0 auto",
+          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          borderRadius: "10px",
+          boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+          padding: "30px",
+        }}
+      >
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
           <img
             src={user.profilePic || "/default-avatar.png"}
             alt="Profile"
-            className="rounded-circle mb-3"
-            style={{ width: "120px", height: "120px", objectFit: "cover" }}
+            style={{
+              width: "120px",
+              height: "120px",
+              objectFit: "cover",
+              borderRadius: "50%",
+              marginBottom: "15px",
+            }}
           />
           {isOwner && (
-            <div className="mb-3">
+            <div style={{ marginBottom: "15px" }}>
               <input
                 type="file"
                 onChange={(e) => setFile(e.target.files[0])}
               />
               <button
                 type="button"
-                className="btn btn-secondary mt-2"
                 onClick={handleUploadPhoto}
+                style={{
+                  marginTop: "10px",
+                  padding: "8px 16px",
+                  backgroundColor: "#6c757d",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                }}
               >
                 Upload New Photo
               </button>
@@ -101,36 +128,48 @@ export default function Profile() {
           )}
         </div>
 
-        <h2 className="text-center mb-4">
+        <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
           {isOwner ? "Your Profile" : `${user.firstName}'s Profile`}
         </h2>
-        {message && <div className="alert alert-info">{message}</div>}
+        {message && (
+          <div
+            style={{
+              backgroundColor: "#e9f5ff",
+              padding: "10px",
+              borderRadius: "5px",
+              marginBottom: "15px",
+              textAlign: "center",
+            }}
+          >
+            {message}
+          </div>
+        )}
 
         <form onSubmit={handleUpdate}>
-          <label className="form-label">First Name</label>
+          <label>First Name</label>
           <input
             type="text"
-            className="form-control mb-2"
             value={form.firstName || ""}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           />
 
-          <label className="form-label">Last Name</label>
+          <label>Last Name</label>
           <input
             type="text"
-            className="form-control mb-2"
             value={form.lastName || ""}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           />
 
-          <label className="form-label">Gender</label>
+          <label>Gender</label>
           <select
-            className="form-select mb-2"
             value={form.gender || ""}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           >
             <option value="">Select</option>
             <option value="Female">Female</option>
@@ -138,44 +177,57 @@ export default function Profile() {
             <option value="Custom">Custom</option>
           </select>
 
-          <label className="form-label">Custom Gender</label>
+          <label>Custom Gender</label>
           <input
             type="text"
-            className="form-control mb-2"
             value={form.customGender || ""}
-            onChange={(e) => setForm({ ...form, customGender: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, customGender: e.target.value })
+            }
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           />
 
-          <label className="form-label">Mobile</label>
+          <label>Mobile</label>
           <input
             type="text"
-            className="form-control mb-2"
             value={form.mobile || ""}
             onChange={(e) => setForm({ ...form, mobile: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           />
 
-          <label className="form-label">Bio</label>
+          <label>Bio</label>
           <textarea
-            className="form-control mb-2"
             rows="3"
             value={form.bio || ""}
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "10px", padding: "8px" }}
           />
 
-          <label className="form-label">Location</label>
+          <label>Location</label>
           <input
             type="text"
-            className="form-control mb-3"
             value={form.location || ""}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
             disabled={!isOwner}
+            style={{ width: "100%", marginBottom: "15px", padding: "8px" }}
           />
 
           {isOwner && (
-            <button type="submit" className="btn btn-primary w-100">
+            <button
+              type="submit"
+              style={{
+                width: "100%",
+                padding: "10px",
+                backgroundColor: "#007bff",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
               Update Profile
             </button>
           )}
