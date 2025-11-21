@@ -1,0 +1,55 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+
+export default function CreatePost({ onCreated }) {
+  const [content, setContent] = useState('');
+  const [file, setFile] = useState(null);
+  const [error, setError] = useState('');
+
+  const MAX_SIZE = 5 * 1024 * 1024; 
+  const allowed = ['image/jpeg','image/png','image/jpg','image/webp'];
+
+  function handleFile(e) {
+    const f = e.target.files[0];
+    if (!f) return setFile(null);
+    if (!allowed.includes(f.type)) return setError('Only JPG/PNG/WEBP allowed');
+    if (f.size > MAX_SIZE) return setError('File too large (max 5MB)');
+    setError('');
+    setFile(f);
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      const form = new FormData();
+      form.append('content', content);
+      if (file) form.append('image', file);
+
+      const token = localStorage.getItem('token');
+      const res = await axios.post('/api/posts', form, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: token ? `Bearer ${token}` : ''
+        }
+      });
+
+      onCreated(res.data);
+      setContent('');
+      setFile(null);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Upload failed');
+    }
+  }
+
+  return (
+    <div className="create-post">
+      <form onSubmit={submit}>
+        <textarea value={content} onChange={e=>setContent(e.target.value)} placeholder="What's on your mind?" />
+        <input type="file" accept="image/*" onChange={handleFile} />
+        {file && <div>Preview: {file.name}</div>}
+        {error && <div style={{color:'red'}}>{error}</div>}
+        <button type="submit">Post</button>
+      </form>
+    </div>
+  );
+}
