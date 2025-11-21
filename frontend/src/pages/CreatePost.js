@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from "../services/api";
 
 export default function CreatePost({ onCreated }) {
   const [content, setContent] = useState('');
@@ -25,13 +25,8 @@ export default function CreatePost({ onCreated }) {
       form.append('content', content);
       if (file) form.append('image', file);
 
-      const token = localStorage.getItem('token');
-      const res = await axios.post('/api/posts', form, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: token ? `Bearer ${token}` : ''
-        }
-      });
+      // const token = localStorage.getItem('token');
+      const res = await api.post('/posts', form);
 
       onCreated(res.data);
       setContent('');

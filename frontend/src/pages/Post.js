@@ -29,9 +29,18 @@ export default function PostCard({ post, onLikeUpdate }) {
   return (
     <div className="post-card">
       <div className="meta">
-        <img src={post.avatar_url} alt="avatar" width="40" />
-        <strong>{post.username}</strong>
-        <small>{new Date(post.created_at).toLocaleString()}</small>
+        <img
+        // FIXME: Add a default avatar image if profilePic is missing
+          src={post.author?.profilePic || "/default-avatar.png"}
+          alt="avatar"
+          width="40"
+        />
+        <strong>{post.author?.username || "Unknown"}</strong>
+        <small>
+          {post.created_at
+            ? new Date(post.created_at).toLocaleString()
+            : "Invalid date"}
+        </small>
       </div>
       <div className="content">{post.content}</div>
       {post.image_url && (
