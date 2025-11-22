@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import api from "../services/api";
 import Post from "./Post";
@@ -33,10 +33,6 @@ export default function Feed() {
       setHasMore(false);
     }
   }, [offset]); 
-
-  useEffect(() => {
-    fetchMore();
-  }, [fetchMore]);
 
   const addPostToTop = (post) => {
     setPosts((prev) => [post, ...prev]);
