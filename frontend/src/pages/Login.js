@@ -26,7 +26,8 @@ export default function Login({ setUser }) {
       localStorage.setItem("user", JSON.stringify(user));
 
       if (setUser) setUser(user);
-      navigate("/profile/me");
+      // navigate("/profile/me");
+      navigate("/feed");
     } catch (err) {
       const msg = err.response?.data?.error || "Login failed";
       setError(msg);
