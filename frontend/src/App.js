@@ -3,7 +3,6 @@ import Footer from "./components/footer";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Friends from "./pages/Friends";
 import Admin from "./pages/Admin";
 import { useState, useEffect } from "react";
 import Home from "./pages/Home";
@@ -47,7 +46,6 @@ function App() {
 
             <Route path="/profile/edit" element={<EditProfile />} />
 
-            <Route path="/friends" element={<Friends />} />
             <Route path="/admin" element={<Admin />} />
           </Routes>
         </main>
