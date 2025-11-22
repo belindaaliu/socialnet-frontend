@@ -43,4 +43,68 @@
   object-fit: cover;
   border-radius: 12px;
   background-color: #f0f0f0;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.create-post-content {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  background-color: white;
+}
+
+.create-post{
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  background-color: #f0f0f0;
+}
+
+.hidden-file-input {
+  display: none;
+}
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.upload-icon {
+  cursor: pointer;
+  border: solid 2px #f0f0f0;
+  border-radius: 12%;
+  background-color: white;
+  padding: 4px;
+}
+
+.upload-icon svg {
+  opacity: 0.8;
+  transition: 0.2s ease;
+}
+
+.upload-icon:hover svg {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.post-btn {
+  padding: 6px 14px;
+  background: #3b82f6; 
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.post-btn:hover {
+  background: #2563eb;
+}
+
+.post-card {
+  border: solid 2px #f0f0f0;
+  border-radius: 12px;
+  padding: 15px;
 }

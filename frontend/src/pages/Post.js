@@ -31,18 +31,20 @@ export default function PostCard({ post, onLikeUpdate }) {
   return (
     <div className="post-card">
       <div className="meta">
-        <img
+        <div>
+          <img
         // FIXME: Add a default avatar image if profilePic is missing
           src={post.author?.profilePic || "/default-avatar.png"}
           alt="avatar"
           width="40"
         />
         <strong>{post.author?.username || "Unknown"}</strong>
+        </div>
         <small>
           {post.createdAt
             ? new Date(post.createdAt).toLocaleString()
             : "Invalid date"}
-        </small>
+        </small><br></br><br></br>
       </div>
       <div className="content">{post.content}</div>
       {post.image_url && (
@@ -57,6 +59,7 @@ export default function PostCard({ post, onLikeUpdate }) {
         />
         <span>{post.comment_count || 0} comments</span>
       </div>
+      <br></br>
     </div>
   );
 }
