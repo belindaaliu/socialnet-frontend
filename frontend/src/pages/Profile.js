@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../services/api";
+import Post from "./Post";
 
 export default function Profile() {
   const { id } = useParams(); // if present, viewing someone else's profile
@@ -8,6 +9,7 @@ export default function Profile() {
   const [message, setMessage] = useState("");
   const [activeTab, setActiveTab] = useState("posts");
   const [isFriend, setIsFriend] = useState(false);
+  const [posts, setPosts] = useState([]);
   const isOwner = !id;
 
   useEffect(() => {
@@ -15,10 +17,16 @@ export default function Profile() {
       try {
         const res = id
           ? await api.get(`/users/${id}`) // visiting someone else's profile
-          : await api.get("/users/me");   // viewing own profile
+          : await api.get("/users/me"); // viewing own profile
 
         setUser(res.data.user);
         setIsFriend(res.data.user.isFriend || false); // backend should return this
+
+        const postsRes = id
+          ? await api.get(`/users/${id}/posts`)
+          : await api.get("/users/me/posts");
+
+        setPosts(postsRes.data.posts);
       } catch (err) {
         setMessage("Failed to load profile.");
       }
@@ -37,9 +45,7 @@ export default function Profile() {
 
   if (!user) {
     return (
-      <div className="text-center mt-5">
-        {message || "Loading profile..."}
-      </div>
+      <div className="text-center mt-5">{message || "Loading profile..."}</div>
     );
   }
 
@@ -73,7 +79,9 @@ export default function Profile() {
               className="rounded-circle"
               style={{ width: "120px", height: "120px", objectFit: "cover" }}
             />
-            <h2>{user.firstName} {user.lastName}</h2>
+            <h2>
+              {user.firstName} {user.lastName}
+            </h2>
             <p className="text-muted">@{user.username}</p>
           </div>
           <div>
@@ -106,7 +114,9 @@ export default function Profile() {
                 About
               </button>
               <button
-                className={`nav-link ${activeTab === "friends" ? "active" : ""}`}
+                className={`nav-link ${
+                  activeTab === "friends" ? "active" : ""
+                }`}
                 onClick={() => setActiveTab("friends")}
               >
                 Friends
@@ -116,16 +126,34 @@ export default function Profile() {
             {/* Tab Content */}
             {activeTab === "posts" && (
               <div>
-                <p>📌 Posts will be added soon...</p>
+                {posts.length === 0 ? (
+                  <p>No posts yet.</p>
+                ) : (
+                  posts.map((post) => (
+                    <Post
+                      key={post.id}
+                      post={post}
+                      onLikeUpdate={() => {}}
+                    />
+                  ))
+                )}
               </div>
             )}
 
             {activeTab === "about" && (
               <div>
-                <p><strong>Gender:</strong> {user.gender}</p>
-                <p><strong>Mobile:</strong> {user.mobile}</p>
-                <p><strong>Location:</strong> {user.location}</p>
-                <p><strong>Bio:</strong> {user.bio}</p>
+                <p>
+                  <strong>Gender:</strong> {user.gender}
+                </p>
+                <p>
+                  <strong>Mobile:</strong> {user.mobile}
+                </p>
+                <p>
+                  <strong>Location:</strong> {user.location}
+                </p>
+                <p>
+                  <strong>Bio:</strong> {user.bio}
+                </p>
               </div>
             )}
 
@@ -139,7 +167,11 @@ export default function Profile() {
                           src={friend.profilePic || "/default-avatar.png"}
                           alt={friend.firstName}
                           className="rounded-circle"
-                          style={{ width: "80px", height: "80px", objectFit: "cover" }}
+                          style={{
+                            width: "80px",
+                            height: "80px",
+                            objectFit: "cover",
+                          }}
                         />
                         <p>{friend.firstName}</p>
                       </Link>
