@@ -79,10 +79,20 @@ export default function Navbar({ user, logout }) {
                       style={{ width: "32px", height: "32px", objectFit: "cover" }}
                     />
                   </button>
-                  <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                    <li>
-                      <Link className="dropdown-item" to="/profile/me">Profile</Link>
-                    </li>
+                 <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    {user.role === "admin" ? (
+                      <li>
+                        <Link className="dropdown-item" to="/admin/edit-profile">
+                          Edit Profile
+                        </Link>
+                      </li>
+                    ) : (
+                      <li>
+                        <Link className="dropdown-item" to="/profile/me">
+                          Profile
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <button
                         className="dropdown-item"
@@ -95,6 +105,7 @@ export default function Navbar({ user, logout }) {
                       </button>
                     </li>
                   </ul>
+
                 </li>
               </>
             )}
