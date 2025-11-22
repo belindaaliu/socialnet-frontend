@@ -33,10 +33,9 @@ export default function Post({ post, onLikeUpdate }) {
       <div className="meta">
         <div>
           <img
-        // FIXME: Add a default avatar image if profilePic is missing
           src={post.author?.profilePic || "/default-avatar.png"}
           alt="avatar"
-          width="40"
+          width="40" className="rounded-circle"
         />
         <strong>{post.author?.username || "Unknown"}</strong>
         </div>
