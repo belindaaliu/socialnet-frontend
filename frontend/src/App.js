@@ -7,6 +7,7 @@ import Admin from "./pages/Admin";
 import AdminUserEdit from "./pages/AdminUserEdit";
 import { useState, useEffect } from "react";
 import Home from "./pages/Home";
+import NotificationPage from "./pages/Notification";
 
 import UserProfile from "./pages/Profile";       // read-only profile view
 import EditProfile from "./pages/EditProfile";   // edit form
@@ -50,6 +51,7 @@ function App() {
             <Route path="/admin" element={<Admin user={user} />} />
             <Route path="/admin/users/:id" element={<AdminUserEdit user={user} />} />
             <Route path="/admin/edit-profile" element={<EditProfile user={user} />} />
+            <Route path="/notifications" element={<NotificationPage />} />
 
 
           </Routes>
