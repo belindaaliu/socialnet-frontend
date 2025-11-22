@@ -7,6 +7,8 @@ import Friends from "./pages/Friends";
 import Admin from "./pages/Admin";
 import { useState, useEffect } from "react";
 import Home from "./pages/Home";
+import "./App.css";
+
 
 import UserProfile from "./pages/Profile";       // read-only profile view
 import EditProfile from "./pages/EditProfile";   // edit form

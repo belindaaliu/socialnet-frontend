@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import api from "../services/api";
 
 export default function CreatePost({ onCreated }) {
   const [content, setContent] = useState('');
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
+  const fileInputRef = useRef(null);
 
   const MAX_SIZE = 5 * 1024 * 1024; 
   const allowed = ['image/jpeg','image/png','image/jpg','image/webp'];
@@ -31,6 +32,12 @@ export default function CreatePost({ onCreated }) {
       onCreated(res.data);
       setContent('');
       setFile(null);
+      setError('');
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
     } catch (err) {
       setError(err.response?.data?.error || 'Upload failed');
     }

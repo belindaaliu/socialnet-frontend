@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+// import "../App.css";
+
 
 import LikeButton from "../components/LikeButton";
 
@@ -37,14 +39,15 @@ export default function PostCard({ post, onLikeUpdate }) {
         />
         <strong>{post.author?.username || "Unknown"}</strong>
         <small>
-          {post.created_at
-            ? new Date(post.created_at).toLocaleString()
+          {post.createdAt
+            ? new Date(post.createdAt).toLocaleString()
             : "Invalid date"}
         </small>
       </div>
       <div className="content">{post.content}</div>
       {post.image_url && (
-        <img src={post.image_url} alt="post" style={{ maxWidth: "100%" }} />
+        <img src={post.image_url} alt="post" className="post-image" />
+
       )}
       <div className="actions">
         <LikeButton
