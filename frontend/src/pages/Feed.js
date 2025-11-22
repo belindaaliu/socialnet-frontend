@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-
+import React, { useState, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import api from "../services/api";
 import Post from "./Post";
@@ -12,8 +11,7 @@ export default function Feed() {
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  // ---- MAIN FETCH FUNCTION ----
-  const fetchMore = async () => {
+  const fetchMore = useCallback(async () => {
     try {
       const res = await api.get("/posts", {
         params: {
@@ -30,16 +28,11 @@ export default function Feed() {
 
       setPosts((prev) => [...prev, ...data]);
       setOffset((prev) => prev + PAGE_SIZE);
-
     } catch (error) {
       console.error("Error loading posts:", error);
       setHasMore(false);
     }
-  };
-
-  useEffect(() => {
-    fetchMore();
-  }, [fetchMore]);
+  }, [offset]); 
 
   const addPostToTop = (post) => {
     setPosts((prev) => [post, ...prev]);

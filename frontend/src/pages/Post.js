@@ -5,7 +5,7 @@ import axios from "axios";
 
 import LikeButton from "../components/LikeButton";
 
-export default function PostCard({ post, onLikeUpdate }) {
+export default function Post({ post, onLikeUpdate }) {
   const [liked, setLiked] = useState(false);
 
   useEffect(() => {
