@@ -27,7 +27,11 @@ export default function Login({ setUser }) {
 
       if (setUser) setUser(user);
       // navigate("/profile/me");
+      if (user.role === "admin") {
+      navigate("/admin");
+    } else {
       navigate("/feed");
+    }
     } catch (err) {
       const msg = err.response?.data?.error || "Login failed";
       setError(msg);
