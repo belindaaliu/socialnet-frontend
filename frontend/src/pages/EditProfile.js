@@ -27,27 +27,27 @@ export default function EditProfile({ user }) {
     fetchProfile();
   }, [id]);
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleUpdate = async (e) => {
-  e.preventDefault();
-  if (!isOwner) return;
+    e.preventDefault();
+    if (!isOwner) return;
 
-  try {
-    await api.put(`/users/${profile.id}`, form);
-    setMessage("Profile updated successfully!");
+    try {
+      await api.put(`/users/${profile.id}`, form);
+      setMessage("Profile updated successfully!");
 
-    // Redirect based on role
-    if (user.role === "admin") {
-      navigate("/admin");   // go to admin dashboard
-    } else {
-      navigate("/profile/me"); // normal user profile
+      // Redirect based on role (safe check)
+      if (user && user.role === "admin") {
+        navigate("/admin"); // admin dashboard
+      } else {
+        navigate("/profile/me"); // normal user profile
+      }
+    } catch (err) {
+      setMessage("Update failed.");
     }
-  } catch (err) {
-    setMessage("Update failed.");
-  }
-};
-
+  };
 
   const handleUploadPhoto = async () => {
     if (!file) return setMessage("Please select a photo first.");
@@ -71,11 +71,22 @@ export default function EditProfile({ user }) {
   };
 
   if (!profile) {
-    return <div className="text-center mt-5">{message || "Loading profile..."}</div>;
+    return (
+      <div className="text-center mt-5">
+        {message || "Loading profile..."}
+      </div>
+    );
   }
 
   return (
-    <div className="container py-5" style={{ backgroundImage: 'url("/back.jpg")', backgroundSize: "cover", minHeight: "100vh" }}>
+    <div
+      className="container py-5"
+      style={{
+        backgroundImage: 'url("/back.jpg")',
+        backgroundSize: "cover",
+        minHeight: "100vh",
+      }}
+    >
       <div className="card mx-auto shadow-lg" style={{ maxWidth: "600px" }}>
         <div className="card-body">
           <div className="text-center mb-3">
@@ -87,8 +98,16 @@ export default function EditProfile({ user }) {
             />
             {isOwner && (
               <div className="mb-3">
-                <input type="file" onChange={(e) => setFile(e.target.files[0])} className="form-control mb-2" />
-                <button type="button" onClick={handleUploadPhoto} className="btn btn-secondary btn-sm">
+                <input
+                  type="file"
+                  onChange={(e) => setFile(e.target.files[0])}
+                  className="form-control mb-2"
+                />
+                <button
+                  type="button"
+                  onClick={handleUploadPhoto}
+                  className="btn btn-secondary btn-sm"
+                >
                   Upload New Photo
                 </button>
               </div>
@@ -99,7 +118,9 @@ export default function EditProfile({ user }) {
             {isOwner ? "Edit Your Profile" : `${profile.firstName}'s Profile`}
           </h2>
 
-          {message && <div className="alert alert-info text-center">{message}</div>}
+          {message && (
+            <div className="alert alert-info text-center">{message}</div>
+          )}
 
           <form onSubmit={handleUpdate}>
             {/* Always editable for both */}
@@ -114,60 +135,61 @@ export default function EditProfile({ user }) {
               />
             </div>
 
-            {/* Only for normal users */}
-            {user.role !== "admin" && (
-              <>
-                <div className="mb-3">
-                  <label className="form-label">Last Name</label>
-                  <input
-                    name="lastName"
-                    value={form.lastName || ""}
-                    onChange={handleChange}
-                    disabled={!isOwner}
-                    className="form-control"
-                  />
-                </div>
+            <div className="mb-3">
+              <label className="form-label">Last Name</label>
+              <input
+                name="lastName"
+                value={form.lastName || ""}
+                onChange={handleChange}
+                disabled={!isOwner}
+                className="form-control"
+              />
+            </div>
 
-                <div className="mb-3">
-                  <label className="form-label">Gender</label>
-                  <select
-                    name="gender"
-                    value={form.gender || ""}
-                    onChange={handleChange}
-                    disabled={!isOwner}
-                    className="form-select"
-                  >
-                    <option value="">Select</option>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                </div>
+            {/* Only for normal users (safe check) */}
+            {profile?.role !== "admin" && (
+          <>
+            <div className="mb-3">
+              <label className="form-label">Gender</label>
+              <select
+                name="gender"
+                value={form.gender || ""}
+                onChange={handleChange}
+                disabled={!isOwner}
+                className="form-select"
+              >
+                <option value="">Select</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
 
-                <div className="mb-3">
-                  <label className="form-label">Custom Gender</label>
-                  <input
-                    name="customGender"
-                    value={form.customGender || ""}
-                    onChange={handleChange}
-                    disabled={!isOwner}
-                    className="form-control"
-                  />
-                </div>
+            <div className="mb-3">
+              <label className="form-label">Custom Gender</label>
+              <input
+                name="customGender"
+                value={form.customGender || ""}
+                onChange={handleChange}
+                disabled={!isOwner}
+                className="form-control"
+              />
+            </div>
 
-                <div className="mb-3">
-                  <label className="form-label">Bio</label>
-                  <textarea
-                    name="bio"
-                    rows="3"
-                    value={form.bio || ""}
-                    onChange={handleChange}
-                    disabled={!isOwner}
-                    className="form-control"
-                  />
-                </div>
-              </>
-            )}
+            <div className="mb-3">
+              <label className="form-label">Bio</label>
+              <textarea
+                name="bio"
+                rows="3"
+                value={form.bio || ""}
+                onChange={handleChange}
+                disabled={!isOwner}
+                className="form-control"
+              />
+            </div>
+          </>
+        )}
+
 
             {/* Shared fields for both admin and user */}
             <div className="mb-3">

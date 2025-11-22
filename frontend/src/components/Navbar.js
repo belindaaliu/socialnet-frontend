@@ -6,24 +6,34 @@ export default function Navbar({ user, logout }) {
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div className="container-fluid">
-        <Link className="navbar-brand fw-bold text-primary" to="/">
-          <img
-            src="/logo.png"
-            alt="logo"
-            style={{ height: "32px", verticalAlign: "middle" }}
-          />
-          <span
-            style={{
-              fontSize: "24px",
-              lineHeight: "32px",
-              position: "relative",
-              top: "2px",
-              color: "#225777",
-            }}
+        <Link
+            className="navbar-brand fw-bold text-primary"
+            to={
+              !user
+                ? "/"               // logged out → home
+                : user.role === "admin"
+                ? "/admin"          // admin → admin dashboard
+                : "/feed"           // normal user → feed
+            }
           >
-            angout
-          </span>
-        </Link>
+            <img
+              src="/logo.png"
+              alt="logo"
+              style={{ height: "32px", verticalAlign: "middle" }}
+            />
+            <span
+              style={{
+                fontSize: "24px",
+                lineHeight: "32px",
+                position: "relative",
+                top: "2px",
+                color: "#225777",
+              }}
+            >
+              angout
+            </span>
+          </Link>
+
 
         <button
           className="navbar-toggler"
@@ -115,3 +125,4 @@ export default function Navbar({ user, logout }) {
     </nav>
   );
 }
+
