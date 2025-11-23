@@ -45,8 +45,13 @@ export default function Feed() {
   }, [fetchMore, initialLoad]);
 
   const addPostToTop = (post) => {
-    setPosts((prev) => [post, ...prev]);
-  };
+  if (post.status === "flagged") {
+    alert("Your post has been flagged for admin review and will not be visible until approved.");
+    return;
+  }
+  setPosts((prev) => [post, ...prev]);
+};
+
 
 
   const updatePostLike = (postId, likeCount, liked) => {
