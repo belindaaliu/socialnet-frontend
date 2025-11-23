@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom"; 
 import axios from "axios";
-// import "../App.css";
-
-
 import LikeButton from "../components/LikeButton";
 
-export default function Post({ post, onLikeUpdate }) {
+export default function Post({ post, onLikeUpdate, showActions = true }) {
   const [liked, setLiked] = useState(false);
 
   useEffect(() => {
     setLiked(post.liked || false);
   }, [post]);
 
-  const handleLike = async () => {
+  const handleLike = async (e) => {
+    e.stopPropagation();
     try {
       const token = localStorage.getItem("token");
       const res = await axios.post(`/api/posts/${post.id}/like`, null, {
@@ -29,36 +28,42 @@ export default function Post({ post, onLikeUpdate }) {
   };
 
   return (
-    <div className="post-card">
-      <div className="meta">
-        <div>
-          <img
-          src={post.author?.profilePic || "/default-avatar.png"}
-          alt="avatar"
-          width="40" className="rounded-circle"
-        />
-        <strong>{post.author?.username || "Unknown"}</strong>
+    <Link to={`/posts/${post.id}`} className="text-decoration-none text-dark">
+      <div className="post-card">
+        <div className="meta">
+          <div>
+            <img
+              src={post.author?.profilePic || "/default-avatar.png"}
+              alt="avatar"
+              width="40"
+              className="rounded-circle"
+            />
+            <strong>{post.author?.username || "Unknown"}</strong>
+          </div>
+          <small>
+            {post.createdAt
+              ? new Date(post.createdAt).toLocaleString()
+              : "Invalid date"}
+          </small>
+          <br />
+          <br />
         </div>
-        <small>
-          {post.createdAt
-            ? new Date(post.createdAt).toLocaleString()
-            : "Invalid date"}
-        </small><br></br><br></br>
+        <div className="content">{post.content}</div>
+        {post.image_url && (
+          <img src={post.image_url} alt="post" className="post-image" />
+        )}
+        {showActions && (
+          <div className="actions">
+            <LikeButton
+              liked={liked}
+              onClick={handleLike}
+              likeCount={post.like_count}
+            />
+            <span>{post.comment_count || 0} comments</span>
+          </div>
+        )}
+        <br />
       </div>
-      <div className="content">{post.content}</div>
-      {post.image_url && (
-        <img src={post.image_url} alt="post" className="post-image" />
-
-      )}
-      <div className="actions">
-        <LikeButton
-          liked={liked}
-          onClick={handleLike}
-          likeCount={post.like_count}
-        />
-        <span>{post.comment_count || 0} comments</span>
-      </div>
-      <br></br>
-    </div>
+    </Link>
   );
 }

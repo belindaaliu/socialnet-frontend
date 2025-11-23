@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import InfiniteScroll from "react-infinite-scroll-component";
 import api from "../services/api";
 import Post from "./Post";
@@ -32,7 +33,7 @@ export default function Feed() {
       console.error("Error loading posts:", error);
       setHasMore(false);
     }
-  }, [offset]); 
+  }, [offset]);
 
   const addPostToTop = (post) => {
     setPosts((prev) => [post, ...prev]);
@@ -112,7 +113,13 @@ export default function Feed() {
           >
             {posts.map((p) => (
               <div className="mb-4" key={p.id}>
-                <Post post={p} onLikeUpdate={updatePostLike} />
+                {/* <Post post={p} onLikeUpdate={updatePostLike} /> */}
+                <Link
+                  to={`/post/${p.id}`}
+                  style={{ textDecoration: "none", color: "inherit" }}
+                >
+                  <Post post={p} onLikeUpdate={updatePostLike} />
+                </Link>
               </div>
             ))}
           </InfiniteScroll>

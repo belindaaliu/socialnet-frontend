@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import "./App.css";
 import Post from "./pages/Post"; 
 import Feed from "./pages/Feed";
+import PostView from "./pages/PostView";
 import CreatePost from "./pages/CreatePost";
 
 import UserProfile from "./pages/Profile";       // read-only profile view
@@ -49,6 +50,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/feed" element={<PrivateRoute user={user} element={<Feed />} />} />
             <Route path="/post/:postId" element={<Post user={user} />} />
+            <Route path="/posts/:id" element={<PostView />} />
             <Route path="/post/create" element={<PrivateRoute user={user} element={<CreatePost />} />} />
 
             <Route path="/post/create" element={<CreatePost />} />
