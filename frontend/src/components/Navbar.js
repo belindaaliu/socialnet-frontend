@@ -1,12 +1,37 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import api from "../services/api"; // axios wrapper
 
 export default function Navbar({ user, logout }) {
   const navigate = useNavigate();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUnreadCount = async () => {
+      if (!user) return;
+      try {
+        const res = await api.get("/notifications/unread-count");
+        setUnreadCount(res.data.count);
+      } catch (err) {
+        console.error("Failed to load unread count", err);
+      }
+    };
+    fetchUnreadCount();
+  }, [user]);
 
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div className="container-fluid">
-        <Link className="navbar-brand fw-bold text-primary" to="/">
+        <Link
+          className="navbar-brand fw-bold text-primary"
+          to={
+            !user
+              ? "/"               // logged out → home
+              : user.role === "admin"
+              ? "/admin"          // admin → admin dashboard
+              : "/feed"           // normal user → feed
+          }
+        >
           <img
             src="/logo.png"
             alt="logo"
@@ -52,16 +77,27 @@ export default function Navbar({ user, logout }) {
             {user && (
               <>
                 <li className="nav-item">
-                <Link className="nav-link d-flex align-items-center" to="/feed">
-                  <i className="bi bi-house fs-4"></i>
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link d-flex align-items-center" to="/notifications">
-                  <i className="bi bi-bell fs-4"></i>
-                </Link>
-              </li>
+                  <Link
+                    className="nav-link d-flex align-items-center"
+                    to={user.role === "admin" ? "/admin" : "/feed"}
+                  >
+                    <i className="bi bi-house fs-4"></i>
+                  </Link>
+                </li>
 
+                <li className="nav-item position-relative">
+                  <Link className="nav-link d-flex align-items-center" to="/notifications">
+                    <i className="bi bi-bell fs-4"></i>
+                    {unreadCount > 0 && (
+                      <span
+                        className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                        style={{ fontSize: "0.7rem" }}
+                      >
+                        {unreadCount}
+                      </span>
+                    )}
+                  </Link>
+                </li>
 
                 {/* Profile dropdown */}
                 <li className="nav-item dropdown">
@@ -79,7 +115,7 @@ export default function Navbar({ user, logout }) {
                       style={{ width: "32px", height: "32px", objectFit: "cover" }}
                     />
                   </button>
-                 <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                  <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
                     {user.role === "admin" ? (
                       <li>
                         <Link className="dropdown-item" to="/admin/edit-profile">
@@ -105,7 +141,6 @@ export default function Navbar({ user, logout }) {
                       </button>
                     </li>
                   </ul>
-
                 </li>
               </>
             )}

@@ -21,9 +21,9 @@ export default function Login({ setUser }) {
       const { accessToken, refreshToken } = res.data.tokens;
       const user = res.data.user;
 
-      localStorage.setItem("accessToken", accessToken);
-      localStorage.setItem("refreshToken", refreshToken);
-      localStorage.setItem("user", JSON.stringify(user));
+        sessionStorage.setItem("accessToken", accessToken);
+        sessionStorage.setItem("refreshToken", refreshToken);
+        sessionStorage.setItem("user", JSON.stringify(user));
 
       if (setUser) setUser(user);
       // navigate("/profile/me");
