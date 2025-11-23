@@ -1,5 +1,4 @@
-import React, { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useCallback, useEffect } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import api from "../services/api";
 import Post from "./Post";
@@ -11,10 +10,13 @@ export default function Feed() {
   const [posts, setPosts] = useState([]);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true); 
 
   const fetchMore = useCallback(async () => {
+    if (!initialLoad && !hasMore) return;
+
     try {
-      const res = await api.get("/posts", {
+      const res = await api.get("/posts/all", {
         params: {
           limit: PAGE_SIZE,
           offset: offset,
@@ -26,18 +28,26 @@ export default function Feed() {
       if (!data || data.length < PAGE_SIZE) {
         setHasMore(false);
       }
-
       setPosts((prev) => [...prev, ...data]);
       setOffset((prev) => prev + PAGE_SIZE);
+      setInitialLoad(false); 
     } catch (error) {
-      console.error("Error loading posts:", error);
-      setHasMore(false);
+      console.error("Error loading posts from API:", error.response ? error.response.data : error.message);
+      setHasMore(false); 
+      setInitialLoad(false);
     }
-  }, [offset]);
+  }, [offset, hasMore, initialLoad]);
+
+  useEffect(() => {
+    if (initialLoad) {
+      fetchMore();
+    }
+  }, [fetchMore, initialLoad]);
 
   const addPostToTop = (post) => {
     setPosts((prev) => [post, ...prev]);
   };
+
 
   const updatePostLike = (postId, likeCount, liked) => {
     setPosts((prev) =>
@@ -46,6 +56,14 @@ export default function Feed() {
       )
     );
   };
+
+  const renderLoader = (
+    <div className="text-center py-3">
+      <div className="spinner-border text-primary" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="container mt-4">
@@ -95,34 +113,34 @@ export default function Feed() {
           </div>
         </div>
 
-        {/* Center Feed */}
+        {/* Center Feed: Post Creation & Infinite Scroll */}
         <div className="col-md-6">
           <div className="mb-4">
             <CreatePost onCreated={addPostToTop} />
           </div>
-          <InfiniteScroll
-            dataLength={posts.length}
-            next={fetchMore}
-            hasMore={hasMore}
-            loader={
-              <div className="text-center">
-                <span className="spinner-border"></span>
-              </div>
-            }
-            endMessage={<p className="text-center text-muted">No more posts</p>}
-          >
-            {posts.map((p) => (
-              <div className="mb-4" key={p.id}>
-                {/* <Post post={p} onLikeUpdate={updatePostLike} /> */}
-                <Link
-                  to={`/post/${p.id}`}
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
+
+          {posts.length === 0 && initialLoad ? (
+            renderLoader
+          ) : (
+            <InfiniteScroll
+              dataLength={posts.length}
+              next={fetchMore}
+              hasMore={hasMore}
+              loader={renderLoader}
+              endMessage={
+                <p className="text-center text-muted py-3">
+                  <b>You've reached the end of the feed!</b>
+                </p>
+              }
+              style={{ overflow: 'visible' }} 
+            >
+              {posts.map((p) => (
+                <div className="mb-4" key={p.id}>
                   <Post post={p} onLikeUpdate={updatePostLike} />
-                </Link>
-              </div>
-            ))}
-          </InfiniteScroll>
+                </div>
+              ))}
+            </InfiniteScroll>
+          )}
         </div>
 
         {/* Right Sidebar */}
