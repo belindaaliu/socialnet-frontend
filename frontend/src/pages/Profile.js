@@ -130,7 +130,7 @@ export default function Profile() {
                     <p>No posts yet.</p>
                   ) : (
                     posts
-                      .filter((post) => post.status === "approved")   // only approved
+                      .filter((post) => post.status === "approved" && post.parent_id === null)   // only approved
                       .map((post) => (
                         <Post key={post.id} post={post} onLikeUpdate={() => {}} />
                       ))

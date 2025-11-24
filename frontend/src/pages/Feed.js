@@ -10,7 +10,7 @@ export default function Feed() {
   const [posts, setPosts] = useState([]);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const [initialLoad, setInitialLoad] = useState(true); 
+  const [loading, setLoading] = useState(false); 
 
   // AI Assistant state
   const [question, setQuestion] = useState("");
@@ -20,7 +20,10 @@ export default function Feed() {
 
 
   const fetchMore = useCallback(async () => {
-    if (!initialLoad && !hasMore) return;
+    
+    if (loading || !hasMore) return;
+    
+    setLoading(true);
 
     try {
       const res = await api.get("/posts/all", {
@@ -35,23 +38,30 @@ export default function Feed() {
       if (!data || data.length < PAGE_SIZE) {
         setHasMore(false);
       }
+      
       setPosts((prev) => [...prev, ...data]);
       setOffset((prev) => prev + PAGE_SIZE);
-      setInitialLoad(false); 
+      
     } catch (error) {
       console.error("Error loading posts from API:", error.response ? error.response.data : error.message);
       setHasMore(false); 
-      setInitialLoad(false);
+    } finally {
+      setLoading(false);
     }
-  }, [offset, hasMore, initialLoad]);
+  }, [offset, hasMore, loading]);
 
+  
   useEffect(() => {
-    if (initialLoad) {
-      fetchMore();
+    if (posts.length === 0 && offset === 0) {
+        fetchMore();
     }
-  }, [fetchMore, initialLoad]);
+  }, []); 
 
   const addPostToTop = (post) => {
+    if (post.parent_id) {
+      console.log('Comment/Reply created, not adding to main feed:', post.id);
+      return; 
+    }
   if (post.status === "flagged") {
     alert("Your post has been flagged for admin review and will not be visible until approved.");
     return;
@@ -150,20 +160,19 @@ const askAi = async () => {
           </div>
         </div>
 
-        {/* Center Feed: Post Creation & Infinite Scroll */}
         <div className="col-md-6">
           <div className="mb-4">
             <CreatePost onCreated={addPostToTop} />
           </div>
 
-          {posts.length === 0 && initialLoad ? (
+          {posts.length === 0 && loading ? (
             renderLoader
           ) : (
             <InfiniteScroll
               dataLength={posts.length}
               next={fetchMore}
               hasMore={hasMore}
-              loader={renderLoader}
+              loader={hasMore && loading ? renderLoader : null} 
               endMessage={
                 <p className="text-center text-muted py-3">
                   <b>You've reached the end of the feed!</b>
@@ -177,6 +186,12 @@ const askAi = async () => {
                 </div>
               ))}
             </InfiniteScroll>
+          )}
+          
+          {posts.length === 0 && !loading && !hasMore && (
+            <p className="text-center text-muted py-5">
+              No posts found. Be the first to post!
+            </p>
           )}
         </div>
 
