@@ -7,6 +7,8 @@ export default function Navbar({ user, logout }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    let interval;
+
     const fetchUnreadCount = async () => {
       if (!user) return;
       try {
@@ -16,7 +18,13 @@ export default function Navbar({ user, logout }) {
         console.error("Failed to load unread count", err);
       }
     };
-    fetchUnreadCount();
+
+    if (user) {
+      fetchUnreadCount(); // initial load
+      interval = setInterval(fetchUnreadCount, 5000); // refresh every 10s
+    }
+
+    return () => clearInterval(interval); // cleanup
   }, [user]);
 
   return (
@@ -42,7 +50,7 @@ export default function Navbar({ user, logout }) {
               fontSize: "24px",
               lineHeight: "32px",
               position: "relative",
-              top: "2px",
+              top: "4px",
               color: "#225777",
             }}
           >
@@ -86,14 +94,16 @@ export default function Navbar({ user, logout }) {
                 </li>
 
                 <li className="nav-item position-relative">
-                  <Link className="nav-link d-flex align-items-center" to="/notifications">
+                  <Link className="nav-link d-flex align-items-center" to="/notifications"
+                  onClick={() => setUnreadCount(0)}
+                  >
                     <i className="bi bi-bell fs-4"></i>
                     {unreadCount > 0 && (
                       <span
-                        className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                        className="position-absolute top-1 start-75 translate-middle badge rounded-pill bg-danger"
                         style={{ fontSize: "0.7rem" }}
                       >
-                        {unreadCount}
+                        {unreadCount > 20 ? "+20" : unreadCount}
                       </span>
                     )}
                   </Link>
