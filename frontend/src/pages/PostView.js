@@ -5,12 +5,9 @@ import Post from "./Post";
 import CommentItem from "../components/CommentItem";
 
 const INITIAL_VISIBLE_COMMENTS = 3;
-
 const nestComments = (flatComments) => {
   const commentMap = {};
   const topLevelComments = [];
-
-  flatComments.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
   flatComments.forEach((comment) => {
     comment.replies = [];
@@ -18,17 +15,18 @@ const nestComments = (flatComments) => {
   });
 
   flatComments.forEach((comment) => {
-    const parentCommentId = comment.reply_to_comment_id
-    
-      ? String(comment.reply_to_comment_id)
-      : null;
+    const parentCommentId = comment.reply_to_comment_id;
 
-    if (parentCommentId && commentMap[parentCommentId]) {
-      commentMap[parentCommentId].replies.push(comment);
+    if (parentCommentId && commentMap[String(parentCommentId)]) {
+      commentMap[String(parentCommentId)].replies.push(comment);
     } else {
       topLevelComments.push(comment);
     }
   });
+
+  const sortByTime = (a, b) => new Date(a.createdAt) - new Date(b.createdAt);
+  topLevelComments.sort(sortByTime);
+  topLevelComments.forEach((c) => c.replies.sort(sortByTime));
 
   return topLevelComments;
 };
@@ -43,6 +41,7 @@ export default function PostView() {
   const [visibleCommentsCount, setVisibleCommentsCount] = useState(
     INITIAL_VISIBLE_COMMENTS
   );
+  const [nonce, setNonce] = useState(0);
 
   const fetchPost = useCallback(async () => {
     try {
@@ -60,6 +59,7 @@ export default function PostView() {
       const flatComments = res.data || [];
       const nestedCommentTree = nestComments(flatComments);
       setComments(nestedCommentTree);
+      console.log('Nested Comments:', nestedCommentTree);
     } catch (err) {
       console.error("Error fetching comments:", err);
       setComments([]);
@@ -86,14 +86,13 @@ export default function PostView() {
       await api.post(`/posts/${id}/comments`, {
         content: text,
         // route sets parent_id = :id (post id); only send reply_to_comment_id
-        parent_id: replyToCommentId ? replyToCommentId : id,
+        // parent_id: replyToCommentId ? replyToCommentId : id,
+        parent_id: id,
         reply_to_comment_id: replyToCommentId,
       });
 
       setPost((prev) =>
-        prev
-          ? { ...prev, comment_count: (prev.comment_count || 0) + 1 }
-          : null
+        prev ? { ...prev, comment_count: (prev.comment_count || 0) + 1 } : null
       );
 
       await fetchComments();
@@ -120,167 +119,97 @@ export default function PostView() {
   const hasMoreComments = comments.length > visibleCommentsCount;
 
   if (isLoading) return <div className="text-center mt-5">Loading...</div>;
-  if (!post) return <div className="text-center mt-5">Error: Post not found.</div>;
-
-  // return (
-  //   <div className="container mt-4">
-  //     <div className="card p-3 shadow-sm mb-4">
-  //       <Post post={post} showActions={true} />
-  //     </div>
-
-  //     <div className="card p-3 shadow-sm">
-  //       <h5 className="mb-3 border-bottom pb-2">
-  //         Comments ({post.comment_count})
-  //       </h5>
-
-  //       {submitError && (
-  //         <div className="alert alert-danger" role="alert">
-  //           {submitError}
-  //         </div>
-  //       )}
-
-  //       {comments.length === 0 ? (
-  //         <p className="text-muted">No comments yet. Be the first to comment!</p>
-  //       ) : (
-  //         <div className="comment-list">
-  //           {visibleComments.map((c) => (
-  //             <CommentItem
-  //               key={c.id}
-  //               comment={c}
-  //               postId={id}
-  //               onSubmitReply={onSubmitReply}
-  //               depth={1}
-  //             />
-  //           ))}
-
-  //           {hasMoreComments && (
-  //             <div
-  //               className="text-primary mt-3"
-  //               style={{ cursor: "pointer", fontSize: "0.9rem", fontWeight: 500 }}
-  //               onClick={() =>
-  //                 setVisibleCommentsCount(
-  //                   (prev) => prev + INITIAL_VISIBLE_COMMENTS
-  //                 )
-  //               }
-  //             >
-  //               Show {comments.length - visibleCommentsCount} more comment
-  //               {comments.length - visibleCommentsCount > 1 ? "s" : ""}
-  //             </div>
-  //           )}
-  //         </div>
-  //       )}
-
-  //       <form
-  //         onSubmit={(e) => submitComment(e, commentText)}
-  //         className="mt-4 pt-3 border-top"
-  //       >
-  //         <div className="d-flex">
-  //           <input
-  //             type="text"
-  //             className="form-control me-2"
-  //             placeholder="Write a top-level comment..."
-  //             value={commentText}
-  //             onChange={(e) => setCommentText(e.target.value)}
-  //             disabled={!post}
-  //           />
-  //           <button
-  //             type="submit"
-  //             className="btn btn-primary"
-  //             disabled={!commentText.trim() || !post}
-  //           >
-  //             Post Comment
-  //           </button>
-  //         </div>
-  //       </form>
-  //     </div>
-  //   </div>
-  // );
+  if (!post)
+    return <div className="text-center mt-5">Error: Post not found.</div>;
 
   return (
-  <div className="container mt-4">
-    <div className="row">
+    <div className="container mt-4">
+      <div className="row">
+        {/* LEFT SIDEBAR (Empty to match feed width) */}
+        <div className="col-md-3"></div>
 
-      {/* LEFT SIDEBAR (Empty to match feed width) */}
-      <div className="col-md-3"></div>
+        {/* CENTER AREA – same width as feed */}
+        <div className="col-md-6">
+          <div className="card p-3 shadow-sm mb-4">
+            <Post post={post} showActions={true} />
+          </div>
 
-      {/* CENTER AREA – same width as feed */}
-      <div className="col-md-6">
+          <div className="card p-3 shadow-sm">
+            <h5 className="mb-3 border-bottom pb-2">
+              Comments ({post.comment_count})
+            </h5>
 
-        <div className="card p-3 shadow-sm mb-4">
-          <Post post={post} showActions={true} />
-        </div>
+            {submitError && (
+              <div className="alert alert-danger" role="alert">
+                {submitError}
+              </div>
+            )}
 
-        <div className="card p-3 shadow-sm">
-          <h5 className="mb-3 border-bottom pb-2">
-            Comments ({post.comment_count})
-          </h5>
+            {comments.length === 0 ? (
+              <p className="text-muted">
+                No comments yet. Be the first to comment!
+              </p>
+            ) : (
+              <div className="comment-list">
+                {visibleComments.map((c) => (
+                  <CommentItem
+                    // key={`${c.id}-${c.replies.length}`}
+                    key={`${c.id}-${c.replies.length}-${nonce}`}
+                    comment={c}
+                    postId={id}
+                    onSubmitReply={onSubmitReply}
+                    depth={1}
+                  />
+                ))}
 
-          {submitError && (
-            <div className="alert alert-danger" role="alert">
-              {submitError}
-            </div>
-          )}
+                {hasMoreComments && (
+                  <div
+                    className="text-primary mt-3"
+                    style={{
+                      cursor: "pointer",
+                      fontSize: "0.9rem",
+                      fontWeight: 500,
+                    }}
+                    onClick={() =>
+                      setVisibleCommentsCount(
+                        (prev) => prev + INITIAL_VISIBLE_COMMENTS
+                      )
+                    }
+                  >
+                    Show {comments.length - visibleCommentsCount} more comment
+                    {comments.length - visibleCommentsCount > 1 ? "s" : ""}
+                  </div>
+                )}
+              </div>
+            )}
 
-          {comments.length === 0 ? (
-            <p className="text-muted">No comments yet. Be the first to comment!</p>
-          ) : (
-            <div className="comment-list">
-              {visibleComments.map((c) => (
-                <CommentItem
-                  key={c.id}
-                  comment={c}
-                  postId={id}
-                  onSubmitReply={onSubmitReply}
-                  depth={1}
+            <form
+              onSubmit={(e) => submitComment(e, commentText)}
+              className="mt-4 pt-3 border-top"
+            >
+              <div className="d-flex">
+                <input
+                  type="text"
+                  className="form-control me-2"
+                  placeholder="Write a top-level comment..."
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
                 />
-              ))}
-
-              {hasMoreComments && (
-                <div
-                  className="text-primary mt-3"
-                  style={{ cursor: "pointer", fontSize: "0.9rem", fontWeight: 500 }}
-                  onClick={() =>
-                    setVisibleCommentsCount(
-                      (prev) => prev + INITIAL_VISIBLE_COMMENTS
-                    )
-                  }
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={!commentText.trim()}
                 >
-                  Show {comments.length - visibleCommentsCount} more comment
-                  {comments.length - visibleCommentsCount > 1 ? "s" : ""}
-                </div>
-              )}
-            </div>
-          )}
-
-          <form
-            onSubmit={(e) => submitComment(e, commentText)}
-            className="mt-4 pt-3 border-top"
-          >
-            <div className="d-flex">
-              <input
-                type="text"
-                className="form-control me-2"
-                placeholder="Write a top-level comment..."
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={!commentText.trim()}
-              >
-                Post Comment
-              </button>
-            </div>
-          </form>
+                  Post Comment
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
+
+        {/* RIGHT SIDEBAR (empty like feed) */}
+        <div className="col-md-3"></div>
       </div>
-
-      {/* RIGHT SIDEBAR (empty like feed) */}
-      <div className="col-md-3"></div>
-
     </div>
-  </div>
-);
-
+  );
 }
