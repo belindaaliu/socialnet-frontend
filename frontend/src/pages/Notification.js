@@ -45,7 +45,7 @@ export default function NotificationPage() {
               <strong>{n.actor?.username}</strong>{" "}
               {renderNotificationText(n)}
               <div className="text-muted small">
-                {new Date(n.created_at).toLocaleString()}
+                {new Date(n.createdAt).toLocaleString()}
               </div>
             </div>
             {!n.is_read && (
@@ -62,18 +62,49 @@ export default function NotificationPage() {
 function renderNotificationText(n) {
   switch (n.type) {
     case "post_like":
-      return "liked your post";
+      return (
+        <>
+          liked your <a href={`/posts/${n.post?.id}`}>post</a> (
+          <span className="text-muted">
+            {truncateWords(n.post?.content, 10)}
+          </span>
+          )
+        </>
+      );
     case "comment":
-      return "commented on your post";
+      return (
+        <>
+          commented "<span className="text-primary">{n.comment?.content}</span>" 
+          on your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>post</a> (
+          <span className="text-muted">
+            {truncateWords(n.post?.content, 10)}
+          </span>
+          )
+        </>
+      );
     case "reply":
-      return "replied to your comment";
-    case "friend_request":
-      return "sent you a friend request";
-    case "friend_confirmed":
-      return "accepted your friend request";
-    case "friend_new_post":
-      return "posted something new";
+      return (
+        <>
+          replied "<span className="text-primary">{n.comment?.content}</span>" 
+          to your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>comment</a> (
+          <span className="text-muted">
+            {truncateWords(n.post?.content, 10)}
+          </span>
+          )
+        </>
+      );
     default:
       return "did something";
   }
 }
+
+
+
+
+function truncateWords(text, limit = 10) {
+  if (!text) return "";
+  const words = text.split(/\s+/);
+  if (words.length <= limit) return text;
+  return words.slice(0, limit).join(" ") + " ...";
+}
+

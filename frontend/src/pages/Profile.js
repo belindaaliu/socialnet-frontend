@@ -56,6 +56,7 @@ export default function Profile() {
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
+        backgroundAttachment: "fixed",
         minHeight: "100vh",
         paddingTop: "50px",
         paddingBottom: "50px",

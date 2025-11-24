@@ -112,6 +112,18 @@ const askAi = async () => {
 
 
   return (
+    <div
+      style={{
+        backgroundImage: 'url("/back.jpg")',
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+        minHeight: "100vh",
+        paddingTop: "50px",
+        paddingBottom: "50px",
+      }}
+    >
     <div className="container mt-4">
       <div className="row">
         {/* Left Sidebar */}
@@ -261,6 +273,7 @@ const askAi = async () => {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
