@@ -371,7 +371,7 @@ const genderCounts = users.reduce(
                 <td>{post.id}</td>
                 <td>{post.user_id}</td>
                 <td style={{ maxWidth: "400px" }}>{post.content}</td>
-                <td>{new Date(post.created_at).toLocaleString()}</td>
+                <td>{new Date(post.createdAt).toLocaleString()}</td>
                 <td>
                   <button
                     onClick={() => acceptPost(post.id)}
