@@ -127,16 +127,15 @@ export default function Profile() {
             {activeTab === "posts" && (
               <div>
                 {posts.length === 0 ? (
-                  <p>No posts yet.</p>
-                ) : (
-                  posts.map((post) => (
-                    <Post
-                      key={post.id}
-                      post={post}
-                      onLikeUpdate={() => {}}
-                    />
-                  ))
-                )}
+                    <p>No posts yet.</p>
+                  ) : (
+                    posts
+                      .filter((post) => post.status === "approved")   // only approved
+                      .map((post) => (
+                        <Post key={post.id} post={post} onLikeUpdate={() => {}} />
+                      ))
+                  )}
+
               </div>
             )}
 

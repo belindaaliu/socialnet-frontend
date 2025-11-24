@@ -29,6 +29,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 
 const Admin = ({ user }) => {
   const [users, setUsers] = useState([]);
+  const [flaggedPosts, setFlaggedPosts] = useState([]);
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
@@ -36,6 +37,7 @@ const Admin = ({ user }) => {
   useEffect(() => {
     if (user?.role === "admin") {
       api.get("/admin/users").then(res => setUsers(res.data));
+      api.get("/admin/flagged-posts").then(res => setFlaggedPosts(res.data));
     }
   }, [user]);
 
@@ -61,6 +63,16 @@ const Admin = ({ user }) => {
   const deleteUser = async id => {
     await api.delete(`/admin/users/${id}`);
     setUsers(users.filter(u => u.id !== id));
+  };
+
+  const acceptPost = async id => {
+    await api.put(`/admin/flagged-posts/${id}/accept`);
+    setFlaggedPosts(flaggedPosts.filter(p => p.id !== id));
+  };
+
+  const declinePost = async id => {
+    await api.delete(`/admin/flagged-posts/${id}/decline`);
+    setFlaggedPosts(flaggedPosts.filter(p => p.id !== id));
   };
 
   if (!user || user.role !== "admin") {
@@ -205,6 +217,9 @@ const genderCounts = users.reduce(
         <li className="nav-item">
           <button className="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">All Users</button>
         </li>
+        <li className="nav-item">
+          <button className="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#flagged" type="button" role="tab">Flagged Posts</button>
+        </li>
       </ul>
 
       <div className="tab-content">
@@ -330,6 +345,55 @@ const genderCounts = users.reduce(
         </div>
       </div>
     </div>
+
+{/* Flagged Posts Tab */}
+<div className="tab-pane fade" id="flagged" role="tabpanel">
+  <div className="card mb-4 shadow-sm">
+    <div className="card-body">
+      <h4 className="card-title mb-3">Flagged Posts</h4>
+
+      {flaggedPosts.length === 0 ? (
+        <div className="alert alert-info">No flagged posts at the moment.</div>
+      ) : (
+        <table className="table table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Content</th>
+              <th>Created At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flaggedPosts.map(post => (
+              <tr key={post.id}>
+                <td>{post.id}</td>
+                <td>{post.user_id}</td>
+                <td style={{ maxWidth: "400px" }}>{post.content}</td>
+                <td>{new Date(post.createdAt).toLocaleString()}</td>
+                <td>
+                  <button
+                    onClick={() => acceptPost(post.id)}
+                    className="btn btn-success btn-sm me-2"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    onClick={() => declinePost(post.id)}
+                    className="btn btn-danger btn-sm"
+                  >
+                    Decline
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  </div>
+</div>
     </div>
     </div>
   );
