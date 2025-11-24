@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import "./App.css";
 import Post from "./pages/Post"; 
 import Feed from "./pages/Feed";
+import SearchResults from "./pages/SearchResults";
 import PostView from "./pages/PostView";
 import CreatePost from "./pages/CreatePost";
 import NotificationPage from "./pages/Notification";
@@ -69,6 +70,9 @@ const logout = () => {
             <Route path="/admin/users/:id" element={<AdminUserEdit user={user} />} />
             <Route path="/admin/edit-profile" element={<EditProfile user={user} />} />
             <Route path="/notifications" element={<NotificationPage />} />
+
+            <Route path="/search" element={<SearchResults />} />
+
 
 
           </Routes>

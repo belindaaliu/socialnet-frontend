@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -7,7 +8,10 @@ import {
 } from "react-share";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookmark as solidBookmark } from "@fortawesome/free-solid-svg-icons";
-import {  faBookmark as regularBookmark,  faShareSquare,} from "@fortawesome/free-regular-svg-icons";
+import {
+  faBookmark as regularBookmark,
+  faShareSquare,
+} from "@fortawesome/free-regular-svg-icons";
 import LikeButton from "../components/LikeButton";
 import {
   faFacebookF,
@@ -22,16 +26,39 @@ const PostWrapper = ({ post, children }) => {
   return <div className="post-card">{children}</div>;
 };
 
-export default function Post({ post, onLikeUpdate, showActions = true }) {
+export default function Post({
+  post,
+  onLikeUpdate,
+  showActions = true,
+  onCommentUpdate,
+}) {
   const [liked, setLiked] = useState(post.liked || false);
   const [likeCount, setLikeCount] = useState(post.like_count || 0);
+  const [commentCount, setCommentCount] = useState(post.comment_count || 0);
   const [bookmarked, setBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     setLiked(post.liked || false);
     setLikeCount(post.like_count || 0);
+    setCommentCount(post.comment_count || 0);
   }, [post]);
+
+  useEffect(() => {
+    if (post.comment_count !== commentCount) {
+      setCommentCount(post.comment_count || 0);
+    }
+  }, [post.comment_count]);
+
+  useEffect(() => {
+    if (onCommentUpdate) {
+      onCommentUpdate.current = (newCount) => {
+        setCommentCount(newCount);
+      };
+    }
+  }, [onCommentUpdate]);
 
   const handleLike = async (e) => {
     e.stopPropagation();
@@ -52,6 +79,28 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
   const handleBookmark = (e) => {
     e.stopPropagation();
     setBookmarked((prev) => !prev);
+  };
+
+  // Converts hashtags into clickable links
+  const renderContentWithTags = (text) => {
+    if (!text) return "";
+
+    return text.split(/(\#[a-zA-Z0-9_]+)/g).map((part, i) => {
+      if (part.startsWith("#")) {
+        const tag = part.substring(1);
+        return (
+          <span
+            key={i}
+            className="text-primary fw-bold"
+            style={{ cursor: "pointer" }}
+            onClick={() => navigate(`/search?tag=${encodeURIComponent(tag)}`)}
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
   };
 
   const postUrl = `${window.location.origin}/posts/${post.id}`;
@@ -77,7 +126,7 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
       </div>
 
       <Link to={`/posts/${post.id}`} className="post-content-link">
-        <p className="post-content">{post.content}</p>
+        <p className="post-content">{renderContentWithTags(post.content)}</p>
         {post.image_url && (
           <img src={post.image_url} alt="post" className="post-image" />
         )}
@@ -92,9 +141,7 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
               likeCount={likeCount}
             />
             {!post.parent_id && (
-              <span className="comment-count">
-                {post.comment_count || 0} comments
-              </span>
+              <span className="comment-count">{commentCount} comments</span>
             )}
           </div>
 
