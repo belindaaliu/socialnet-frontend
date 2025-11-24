@@ -12,6 +12,12 @@ export default function Feed() {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false); 
 
+  // AI Assistant state
+  const [question, setQuestion] = useState("");
+  const [history, setHistory] = useState([]);
+  const [answer, setAnswer] = useState("");
+
+
   const fetchMore = useCallback(async () => {
     
     if (loading || !hasMore) return;
@@ -80,7 +86,44 @@ export default function Feed() {
     </div>
   );
 
+const askAi = async () => {
+  if (!question.trim()) return;
+  setLoading(true);
+  setAnswer("");
+  try {
+    const res = await api.post("/assistant/ask", { question });
+    const newAnswer = res.data.answer;
+
+    setAnswer(newAnswer);
+
+    // Add to history
+    setHistory((prev) => {
+      const updated = [...prev, { question, answer: newAnswer }];
+      return updated.slice(-5); // keep only last 5
+    });
+
+    setQuestion(""); // clear input
+  } catch (err) {
+    setAnswer("Sorry, I couldn't process that right now.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
   return (
+    <div
+      style={{
+        backgroundImage: 'url("/back.jpg")',
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+        minHeight: "100vh",
+        paddingTop: "50px",
+        paddingBottom: "50px",
+      }}
+    >
     <div className="container mt-4">
       <div className="row">
         {/* Left Sidebar */}
@@ -200,12 +243,37 @@ export default function Feed() {
                 type="text"
                 className="form-control mb-2"
                 placeholder="Type your question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
               />
-              <button className="btn btn-primary w-100">Ask</button>
+              <button
+                className="btn btn-primary w-100"
+                onClick={askAi}
+                disabled={loading}
+              >
+                {loading ? "Thinking..." : "Ask"}
+              </button>
+            
+            {/* Show history */}
+            {history.length > 0 && (
+              <div className="mt-3">
+                <h6>Conversation History (last 5)</h6>
+                <ul className="list-group">
+                  {[...history].reverse().map((item, idx) => (
+                    <li key={idx} className="list-group-item">
+                      <p><strong>You:</strong> {item.question}</p>
+                      <p><strong>AI:</strong> {item.answer}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             </div>
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
