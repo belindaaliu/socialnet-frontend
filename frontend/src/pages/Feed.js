@@ -14,7 +14,6 @@ export default function Feed() {
 
   // AI Assistant state
   const [question, setQuestion] = useState("");
-  const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState([]);
   const [answer, setAnswer] = useState("");
 
