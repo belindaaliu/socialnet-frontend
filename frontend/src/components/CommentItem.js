@@ -23,20 +23,17 @@ export default function CommentItem({
     e.preventDefault();
     if (!replyText.trim()) return;
 
-    // Create a temporary reply object
     const newReply = {
-      id: Date.now(), // temporary ID until backend responds
+      id: Date.now(), 
       content: replyText,
-      author: { username: "You", profilePic: "/default-avatar.png" }, // adjust if you have current user info
+      author: { username: "You", profilePic: "/default-avatar.png" }, 
       createdAt: new Date(),
       parent_id: comment.id,
       replies: [],
     };
 
-    // Add to local state immediately
     setReplies((prev) => [...prev, newReply]);
 
-    // Call parent function to persist on backend
     onSubmitReply && onSubmitReply(replyText, comment.id);
 
     setReplyText("");
@@ -81,7 +78,7 @@ export default function CommentItem({
                 {showReplyForm ? "Cancel Reply" : "Reply"}
               </button>
             ) : (
-              <span className="text-secondary small">Max reply depth reached</span>
+              <span className="text-secondary small"></span>
             )}
 
             {showReplyForm && !reachedMaxDepth && (
@@ -106,7 +103,6 @@ export default function CommentItem({
         </div>
       </div>
 
-      {/* Render replies recursively */}
       {replies.length > 0 && (
         <div className="replies-container pt-2">
           {replies.map((reply) => (

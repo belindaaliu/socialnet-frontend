@@ -2,7 +2,6 @@ import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { SearchContext } from "../components/SearchContext";
-import CommentItem from "../components/CommentItem";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -41,7 +40,7 @@ export default function Post({
   const [showShareMenu, setShowShareMenu] = useState(false);
   const { setSearchQuery, setFilter } = useContext(SearchContext);
 
-  const [comments, setComments] = useState([]);
+  const [setComments] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -123,30 +122,6 @@ export default function Post({
     });
   };
 
-  const handleAddReply = async (content, parentId) => {
-    try {
-      const res = await api.post(`/posts/${post.id}/comments`, {
-        content,
-        parent_id: parentId,
-      });
-      const newReply = res.data;
-
-      const addReplyRecursively = (list) =>
-        list.map((c) => {
-          if (c.id === parentId) {
-            return { ...c, replies: [...(c.replies || []), newReply] };
-          } else if (c.replies?.length > 0) {
-            return { ...c, replies: addReplyRecursively(c.replies) };
-          } else {
-            return c;
-          }
-        });
-
-      setComments((prev) => addReplyRecursively(prev));
-    } catch (err) {
-      console.error(err);
-    }
-  };
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
@@ -250,7 +225,7 @@ export default function Post({
         </div>
       )}
 
-      {/* Comments Section */}
+      {/* Comments Section
       <div className="comments-section mt-3">
         {comments.map((c) => (
           <CommentItem
@@ -258,9 +233,10 @@ export default function Post({
             comment={c}
             postId={post.id}
             onSubmitReply={handleAddReply}
+            depth={1}
           />
         ))}
-      </div>
+      </div> */}
     </PostWrapper>
   );
 }
