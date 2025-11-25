@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { SearchContext } from "../components/SearchContext";
+import CommentItem from "../components/CommentItem";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -40,6 +41,7 @@ export default function Post({
   const [showShareMenu, setShowShareMenu] = useState(false);
   const { setSearchQuery, setFilter } = useContext(SearchContext);
 
+  const [comments, setComments] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,6 +63,18 @@ export default function Post({
       };
     }
   }, [onCommentUpdate]);
+
+  useEffect(() => {
+    async function loadComments() {
+      try {
+        const res = await api.get(`/posts/${post.id}/comments`);
+        setComments(res.data);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    loadComments();
+  }, [post.id]);
 
   const handleLike = async (e) => {
     e.stopPropagation();
@@ -95,7 +109,7 @@ export default function Post({
             className="text-primary fw-bold"
             style={{ cursor: "pointer" }}
             onClick={(e) => {
-              e.stopPropagation(); 
+              e.stopPropagation();
               setSearchQuery(tag);
               setFilter("posts");
               navigate("/search");
@@ -108,6 +122,31 @@ export default function Post({
       return part;
     });
   };
+
+  const handleAddReply = async (content, parentId) => {
+    try {
+      const res = await api.post(`/posts/${post.id}/comments`, {
+        content,
+        parent_id: parentId,
+      });
+      const newReply = res.data;
+
+      const addReplyRecursively = (list) =>
+        list.map((c) => {
+          if (c.id === parentId) {
+            return { ...c, replies: [...(c.replies || []), newReply] };
+          } else if (c.replies?.length > 0) {
+            return { ...c, replies: addReplyRecursively(c.replies) };
+          } else {
+            return c;
+          }
+        });
+
+      setComments((prev) => addReplyRecursively(prev));
+    } catch (err) {
+      console.error(err);
+    }
+  };
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
@@ -119,10 +158,14 @@ export default function Post({
             alt="avatar"
             className="avatar"
           />
-          <strong className="username">{post.author?.username || "Unknown"}</strong>
+          <strong className="username">
+            {post.author?.username || "Unknown"}
+          </strong>
         </Link>
         <small className="timestamp">
-          {post.createdAt ? new Date(post.createdAt).toLocaleString() : "Invalid date"}
+          {post.createdAt
+            ? new Date(post.createdAt).toLocaleString()
+            : "Invalid date"}
         </small>
       </div>
 
@@ -132,14 +175,22 @@ export default function Post({
         style={{ cursor: "pointer" }}
       >
         <p className="post-content">{renderContentWithTags(post.content)}</p>
-        {post.image_url && <img src={post.image_url} alt="post" className="post-image" />}
+        {post.image_url && (
+          <img src={post.image_url} alt="post" className="post-image" />
+        )}
       </div>
 
       {showActions && (
         <div className="post-actions">
           <div className="left-actions">
-            <LikeButton liked={liked} onClick={handleLike} likeCount={likeCount} />
-            {!post.parent_id && <span className="comment-count">{commentCount} comments</span>}
+            <LikeButton
+              liked={liked}
+              onClick={handleLike}
+              likeCount={likeCount}
+            />
+            {!post.parent_id && (
+              <span className="comment-count">{commentCount} comments</span>
+            )}
           </div>
 
           <div className="right-actions">
@@ -156,27 +207,60 @@ export default function Post({
 
             {showShareMenu && (
               <div className="share-menu-dialog">
-                <button onClick={() => navigator.clipboard.writeText(postUrl)} className="share-option">
+                <button
+                  onClick={() => navigator.clipboard.writeText(postUrl)}
+                  className="share-option"
+                >
                   Copy link
                 </button>
-                <FacebookShareButton url={postUrl} className="share-option brand-share-btn">
-                  <FontAwesomeIcon icon={faFacebookF} className="brand-icon" /> Facebook
+                <FacebookShareButton
+                  url={postUrl}
+                  className="share-option brand-share-btn"
+                >
+                  <FontAwesomeIcon icon={faFacebookF} className="brand-icon" />{" "}
+                  Facebook
                 </FacebookShareButton>
-                <TwitterShareButton url={postUrl} className="share-option brand-share-btn">
-                  <FontAwesomeIcon icon={faTwitter} className="brand-icon" /> Twitter
+                <TwitterShareButton
+                  url={postUrl}
+                  className="share-option brand-share-btn"
+                >
+                  <FontAwesomeIcon icon={faTwitter} className="brand-icon" />{" "}
+                  Twitter
                 </TwitterShareButton>
-                <WhatsappShareButton url={postUrl} className="share-option brand-share-btn">
-                  <FontAwesomeIcon icon={faWhatsapp} className="brand-icon" /> WhatsApp
+                <WhatsappShareButton
+                  url={postUrl}
+                  className="share-option brand-share-btn"
+                >
+                  <FontAwesomeIcon icon={faWhatsapp} className="brand-icon" />{" "}
+                  WhatsApp
                 </WhatsappShareButton>
               </div>
             )}
 
-            <button onClick={handleBookmark} className="action-btn" title="Bookmark">
-              <FontAwesomeIcon icon={bookmarked ? solidBookmark : regularBookmark} />
+            <button
+              onClick={handleBookmark}
+              className="action-btn"
+              title="Bookmark"
+            >
+              <FontAwesomeIcon
+                icon={bookmarked ? solidBookmark : regularBookmark}
+              />
             </button>
           </div>
         </div>
       )}
+
+      {/* Comments Section */}
+      <div className="comments-section mt-3">
+        {comments.map((c) => (
+          <CommentItem
+            key={c.id}
+            comment={c}
+            postId={post.id}
+            onSubmitReply={handleAddReply}
+          />
+        ))}
+      </div>
     </PostWrapper>
   );
 }
