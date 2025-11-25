@@ -5,7 +5,8 @@ import Post from "./Post";
 import { SearchContext } from "../components/SearchContext";
 
 export default function SearchPage() {
-  const { searchQuery, filter, setFilter } = useContext(SearchContext);
+  const { searchQuery, setSearchQuery, filter, setFilter } = useContext(SearchContext);
+
 
   const [activeTab, setActiveTab] = useState(filter || "posts");
 
@@ -55,6 +56,7 @@ export default function SearchPage() {
   }, [activeTab, searchQuery, fetchResults, setFilter]);
 
   const handleTagClick = (tag) => {
+    setSearchQuery(tag);
     setFilter("posts");
     setActiveTab("posts");
   };

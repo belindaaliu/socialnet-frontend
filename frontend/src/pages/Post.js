@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { SearchContext } from "../components/SearchContext";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -22,9 +23,9 @@ import {
 import api from "../services/api";
 import "../styles/Post.css";
 
-const PostWrapper = ({ post, children }) => {
-  return <div className="post-card">{children}</div>;
-};
+const PostWrapper = ({ children }) => (
+  <div className="post-card">{children}</div>
+);
 
 export default function Post({
   post,
@@ -37,6 +38,7 @@ export default function Post({
   const [commentCount, setCommentCount] = useState(post.comment_count || 0);
   const [bookmarked, setBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
+  const { setSearchQuery, setFilter } = useContext(SearchContext);
 
   const navigate = useNavigate();
 
@@ -50,7 +52,7 @@ export default function Post({
     if (post.comment_count !== commentCount) {
       setCommentCount(post.comment_count || 0);
     }
-  }, [post.comment_count]);
+  }, [post.comment_count, commentCount]);
 
   useEffect(() => {
     if (onCommentUpdate) {
@@ -81,11 +83,10 @@ export default function Post({
     setBookmarked((prev) => !prev);
   };
 
-  // Converts hashtags into clickable links
   const renderContentWithTags = (text) => {
     if (!text) return "";
 
-    return text.split(/(\#[a-zA-Z0-9_]+)/g).map((part, i) => {
+    return text.split(/(#[a-zA-Z0-9_]+)/g).map((part, i) => {
       if (part.startsWith("#")) {
         const tag = part.substring(1);
         return (
@@ -93,7 +94,12 @@ export default function Post({
             key={i}
             className="text-primary fw-bold"
             style={{ cursor: "pointer" }}
-            onClick={() => navigate(`/search?tag=${encodeURIComponent(tag)}`)}
+            onClick={(e) => {
+              e.stopPropagation(); // prevent parent div click
+              setSearchQuery(tag);
+              setFilter("posts");
+              navigate("/search");
+            }}
           >
             {part}
           </span>
@@ -102,11 +108,10 @@ export default function Post({
       return part;
     });
   };
-
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
-    <PostWrapper post={post}>
+    <PostWrapper>
       <div className="post-meta">
         <Link to={`/profile/${post.author?.id}`} className="author-link">
           <img
@@ -114,35 +119,27 @@ export default function Post({
             alt="avatar"
             className="avatar"
           />
-          <strong className="username">
-            {post.author?.username || "Unknown"}
-          </strong>
+          <strong className="username">{post.author?.username || "Unknown"}</strong>
         </Link>
         <small className="timestamp">
-          {post.createdAt
-            ? new Date(post.createdAt).toLocaleString()
-            : "Invalid date"}
+          {post.createdAt ? new Date(post.createdAt).toLocaleString() : "Invalid date"}
         </small>
       </div>
 
-      <Link to={`/posts/${post.id}`} className="post-content-link">
+      <div
+        className="post-content-link"
+        onClick={() => navigate(`/posts/${post.id}`)}
+        style={{ cursor: "pointer" }}
+      >
         <p className="post-content">{renderContentWithTags(post.content)}</p>
-        {post.image_url && (
-          <img src={post.image_url} alt="post" className="post-image" />
-        )}
-      </Link>
+        {post.image_url && <img src={post.image_url} alt="post" className="post-image" />}
+      </div>
 
       {showActions && (
         <div className="post-actions">
           <div className="left-actions">
-            <LikeButton
-              liked={liked}
-              onClick={handleLike}
-              likeCount={likeCount}
-            />
-            {!post.parent_id && (
-              <span className="comment-count">{commentCount} comments</span>
-            )}
+            <LikeButton liked={liked} onClick={handleLike} likeCount={likeCount} />
+            {!post.parent_id && <span className="comment-count">{commentCount} comments</span>}
           </div>
 
           <div className="right-actions">
@@ -156,47 +153,26 @@ export default function Post({
             >
               <FontAwesomeIcon icon={faShareSquare} />
             </button>
+
             {showShareMenu && (
               <div className="share-menu-dialog">
-                <button
-                  onClick={() => navigator.clipboard.writeText(postUrl)}
-                  className="share-option"
-                >
+                <button onClick={() => navigator.clipboard.writeText(postUrl)} className="share-option">
                   Copy link
                 </button>
-                <FacebookShareButton
-                  url={postUrl}
-                  className="share-option brand-share-btn"
-                >
-                  <FontAwesomeIcon icon={faFacebookF} className="brand-icon" />{" "}
-                  Facebook
+                <FacebookShareButton url={postUrl} className="share-option brand-share-btn">
+                  <FontAwesomeIcon icon={faFacebookF} className="brand-icon" /> Facebook
                 </FacebookShareButton>
-                <TwitterShareButton
-                  url={postUrl}
-                  className="share-option brand-share-btn"
-                >
-                  <FontAwesomeIcon icon={faTwitter} className="brand-icon" />{" "}
-                  Twitter
+                <TwitterShareButton url={postUrl} className="share-option brand-share-btn">
+                  <FontAwesomeIcon icon={faTwitter} className="brand-icon" /> Twitter
                 </TwitterShareButton>
-
-                <WhatsappShareButton
-                  url={postUrl}
-                  className="share-option brand-share-btn"
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} className="brand-icon" />{" "}
-                  WhatsApp
+                <WhatsappShareButton url={postUrl} className="share-option brand-share-btn">
+                  <FontAwesomeIcon icon={faWhatsapp} className="brand-icon" /> WhatsApp
                 </WhatsappShareButton>
               </div>
             )}
 
-            <button
-              onClick={handleBookmark}
-              className="action-btn"
-              title="Bookmark"
-            >
-              <FontAwesomeIcon
-                icon={bookmarked ? solidBookmark : regularBookmark}
-              />
+            <button onClick={handleBookmark} className="action-btn" title="Bookmark">
+              <FontAwesomeIcon icon={bookmarked ? solidBookmark : regularBookmark} />
             </button>
           </div>
         </div>
