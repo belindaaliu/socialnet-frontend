@@ -445,8 +445,13 @@ export default function Profile() {
       if (!targetId || targetId === user.id) {
         setFriendStatus("pending");
       } else {
-        alert("Request sent!");
-      }
+        // alert("Request sent!");
+        setResults(prev =>
+        prev.map(u =>
+          u.id === idToConnect ? { ...u, friendStatus: "pending" } : u
+        )
+      );
+    }
     } catch (err) {
       console.error("Connect failed", err);
       setMessage("Failed to send request.");
@@ -481,6 +486,16 @@ export default function Profile() {
       setMessage("Failed to accept request.");
     }
   };
+
+  const formatDate = (dateString) => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+};
 
   // --- Render Helpers ---
 
@@ -544,6 +559,8 @@ export default function Profile() {
                 <p><strong>Bio:</strong> {user.bio}</p>
                 <p><strong>Location:</strong> {user.location}</p>
                 <p><strong>Gender:</strong> {user.gender}</p>
+                <p><strong>Birthday:</strong> {formatDate(user.birthday)}</p>
+                <p><strong>Joined at:</strong> {formatDate(user.createdAt)}</p>
               </div>
             )}
 

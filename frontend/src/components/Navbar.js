@@ -167,7 +167,7 @@ export default function Navbar({ user, logout }) {
                     style={{ border: "none", background: "transparent" }}
                   >
                     <img
-                      src={user.profilePic || "/default-avatar.png"}
+                      src={user.profilePic}
                       alt="profile"
                       className="rounded-circle"
                       style={{

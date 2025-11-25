@@ -5,6 +5,7 @@ import api from "../services/api";
 import Post from "./Post";
 import CreatePost from "./CreatePost";
 import { SearchContext } from "../components/SearchContext";
+import { Link } from "react-router-dom";
 
 const PAGE_SIZE = 3;
 
@@ -139,6 +140,64 @@ export default function Feed() {
     }
   };
 
+const [friendRequests, setFriendRequests] = useState([]);
+
+useEffect(() => {
+  const loadRequests = async () => {
+    try {
+      const res = await api.get("/friends/requests/pending");
+      setFriendRequests(res.data.requests || []);
+    } catch (err) {
+      console.error("Failed to load requests", err);
+    }
+  };
+  loadRequests();
+}, []);
+
+const acceptRequest = async (requesterId) => {
+  try {
+    await api.patch(`/friends/accept/${requesterId}`);
+    setFriendRequests(prev => prev.filter(r => r.id !== requesterId));
+  } catch (err) {
+    console.error("Accept failed", err);
+  }
+};
+
+const declineRequest = async (requesterId) => {
+  try {
+    await api.delete(`/friends/decline/${requesterId}`);
+    setFriendRequests(prev => prev.filter(r => r.id !== requesterId));
+  } catch (err) {
+    console.error("Decline failed", err);
+  }
+};
+
+const [suggestions, setSuggestions] = useState([]);
+
+useEffect(() => {
+  const loadSuggestions = async () => {
+    try {
+      const res = await api.get("/friends/suggestions");
+      setSuggestions(res.data.suggestions || []);
+    } catch (err) {
+      console.error("Failed to load suggestions", err);
+    }
+  };
+  loadSuggestions();
+}, []);
+
+const connect = async (id) => {
+  try {
+    await api.post(`/friends/connect/${id}`);
+    setSuggestions(prev =>
+      prev.map(u => u.id === id ? { ...u, friendStatus: "pending" } : u)
+    );
+  } catch (err) {
+    console.error("Connect failed", err);
+  }
+};
+
+
   return (
     <div
       style={{
@@ -157,31 +216,34 @@ export default function Feed() {
           {/* Left Sidebar */}
           <div className="col-md-3">
             <div className="mb-4">
-              <h5 className="mb-3">People You May Know</h5>
-              <div className="card mb-2 p-2">
-                <div className="d-flex align-items-center mb-2">
-                  <div
-                    className="rounded-circle bg-secondary me-2"
-                    style={{ width: 40, height: 40 }}
-                  ></div>
-                  <span className="fw-bold">User 1</span>
-                </div>
-                <div className="d-flex align-items-center mb-2">
-                  <div
-                    className="rounded-circle bg-secondary me-2"
-                    style={{ width: 40, height: 40 }}
-                  ></div>
-                  <span className="fw-bold">User 2</span>
-                </div>
-                <div className="d-flex align-items-center">
-                  <div
-                    className="rounded-circle bg-secondary me-2"
-                    style={{ width: 40, height: 40 }}
-                  ></div>
-                  <span className="fw-bold">User 3</span>
-                </div>
-              </div>
+            <h5 className="mb-3">People You May Know</h5>
+            <div className="card p-2">
+              {suggestions.length === 0 ? (
+                <p className="text-muted">No suggestions right now</p>
+              ) : (
+                suggestions.map(u => (
+                  <div key={u.id} className="d-flex justify-content-between align-items-center mb-2">
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={u.profilePic || "/default-avatar.png"}
+                        alt={u.username}
+                        style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 8 }}
+                      />
+                      <Link to={`/profile/${u.id}`} className="fw-bold text-decoration-none text-dark">
+                      {u.firstName} {u.lastName}
+                    </Link>
+                    </div>
+                    {u.friendStatus === "pending" ? (
+                      <button className="btn btn-sm btn-secondary" disabled>Pending</button>
+                    ) : (
+                      <button className="btn btn-sm btn-outline-success" onClick={() => connect(u.id)}>Connect</button>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
+          </div>
+
 
             <div className="mb-4">
               <h5 className="mb-3">Trending Topics</h5>
@@ -244,32 +306,32 @@ export default function Feed() {
 
           {/* Right Sidebar */}
           <div className="col-md-3">
-            <div className="mb-4">
-              <h5 className="mb-3">Friends Online</h5>
-              <div className="card p-2">
-                <div className="d-flex align-items-center mb-2">
-                  <div
-                    className="rounded-circle bg-success me-2"
-                    style={{ width: 30, height: 30 }}
-                  ></div>
-                  <span>Friend 1</span>
-                </div>
-                <div className="d-flex align-items-center mb-2">
-                  <div
-                    className="rounded-circle bg-success me-2"
-                    style={{ width: 30, height: 30 }}
-                  ></div>
-                  <span>Friend 2</span>
-                </div>
-                <div className="d-flex align-items-center">
-                  <div
-                    className="rounded-circle bg-success me-2"
-                    style={{ width: 30, height: 30 }}
-                  ></div>
-                  <span>Friend 3</span>
-                </div>
-              </div>
+          <div className="mb-4">
+            <h5 className="mb-3">Friend Requests</h5>
+            <div className="card p-2">
+              {friendRequests.length === 0 ? (
+                <p className="text-muted">No pending requests</p>
+              ) : (
+                friendRequests.map((req) => (
+                  <div key={req.id} className="d-flex justify-content-between align-items-center mb-2">
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={req.profilePic || "/default-avatar.png"}
+                        alt={req.username}
+                        style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 8 }}
+                      />
+                      <span className="fw-bold">{req.firstName} {req.lastName}</span>
+                    </div>
+                    <div className="btn-group">
+                      <button className="btn btn-sm btn-success" onClick={() => acceptRequest(req.id)}>Accept</button>
+                      <button className="btn btn-sm btn-outline-danger" onClick={() => declineRequest(req.id)}>Delete</button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
+          </div>
+
             {/* AI Assistant */}
             <div className="mb-4">
               <h5 className="mb-3">AI Assistant</h5>
@@ -313,6 +375,6 @@ export default function Feed() {
           </div>
         </div>
       </div>
-    </div>
+  </div>
   );
 }
