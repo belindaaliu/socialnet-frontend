@@ -22,7 +22,6 @@ export default function Feed() {
 
   const [trending, setTrending] = useState([]);
   const [history, setHistory] = useState([]);
-  
 
   const loadTrending = async () => {
     try {
@@ -40,10 +39,7 @@ export default function Feed() {
 
     try {
       const res = await api.get("/posts/all", {
-        params: {
-          limit: PAGE_SIZE,
-          offset: offset,
-        },
+        params: { limit: PAGE_SIZE, offset },
       });
 
       const data = res.data;
@@ -52,7 +48,12 @@ export default function Feed() {
         setHasMore(false);
       }
 
-      setPosts((prev) => [...prev, ...data]);
+      setPosts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const newPosts = data.filter((p) => !existingIds.has(p.id));
+        return [...prev, ...newPosts];
+      });
+
       setOffset((prev) => prev + PAGE_SIZE);
     } catch (error) {
       console.error(
@@ -63,18 +64,16 @@ export default function Feed() {
     } finally {
       setLoading(false);
     }
-  }, [offset, hasMore, loading]);
+  }, [offset, loading, hasMore]);
 
   useEffect(() => {
-    if (posts.length === 0 && offset === 0) {
-      fetchMore();
-    }
-
+    fetchMore();
     loadTrending();
-  }, [fetchMore, offset, posts.length]);
+  }, []);
 
   useEffect(() => {
-    api.get("/posts/trending")
+    api
+      .get("/posts/trending")
       .then((res) => setTrending(res.data))
       .catch((err) => console.error(err));
   }, []);
