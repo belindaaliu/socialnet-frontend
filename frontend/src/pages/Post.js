@@ -95,7 +95,7 @@ export default function Post({
             className="text-primary fw-bold"
             style={{ cursor: "pointer" }}
             onClick={(e) => {
-              e.stopPropagation(); // prevent parent div click
+              e.stopPropagation(); 
               setSearchQuery(tag);
               setFilter("posts");
               navigate("/search");

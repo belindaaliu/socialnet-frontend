@@ -96,6 +96,7 @@ export default function Feed() {
       return;
     }
     setPosts((prev) => [post, ...prev]);
+    setOffset((prev) => prev + 1);
   };
 
   const updatePostLike = (postId, likeCount, liked) => {
