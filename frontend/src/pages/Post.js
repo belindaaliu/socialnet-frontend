@@ -2,6 +2,8 @@ import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { SearchContext } from "../components/SearchContext";
+import RenderContentWithTags from "../components/RenderContentWithTags";
+
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -96,32 +98,6 @@ export default function Post({
     setBookmarked((prev) => !prev);
   };
 
-  const renderContentWithTags = (text) => {
-    if (!text) return "";
-
-    return text.split(/(#[a-zA-Z0-9_]+)/g).map((part, i) => {
-      if (part.startsWith("#")) {
-        const tag = part.substring(1);
-        return (
-          <span
-            key={i}
-            className="text-primary fw-bold"
-            style={{ cursor: "pointer" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSearchQuery(tag);
-              setFilter("posts");
-              navigate("/search");
-            }}
-          >
-            {part}
-          </span>
-        );
-      }
-      return part;
-    });
-  };
-
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
@@ -149,7 +125,9 @@ export default function Post({
         onClick={() => navigate(`/posts/${post.id}`)}
         style={{ cursor: "pointer" }}
       >
-        <p className="post-content">{renderContentWithTags(post.content)}</p>
+        <p className="post-content">
+          <RenderContentWithTags text={post.content} />
+        </p>
         {post.image_url && (
           <img src={post.image_url} alt="post" className="post-image" />
         )}

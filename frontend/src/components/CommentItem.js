@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
+import RenderContentWithTags from "./RenderContentWithTags";
+
 
 const MAX_DEPTH_UI = 2;
 
@@ -24,9 +26,9 @@ export default function CommentItem({
     if (!replyText.trim()) return;
 
     const newReply = {
-      id: Date.now(), 
+      id: Date.now(),
       content: replyText,
-      author: { username: "You", profilePic: "/default-avatar.png" }, 
+      author: { username: "You", profilePic: "/default-avatar.png" },
       createdAt: new Date(),
       parent_id: comment.id,
       replies: [],
@@ -61,19 +63,37 @@ export default function CommentItem({
             src={author?.profilePic || "/default-avatar.png"}
             alt="avatar"
             className="rounded-circle me-2"
-            style={{ width: 38, height: 38, objectFit: "cover", border: "1px solid #eee" }}
+            style={{
+              width: 38,
+              height: 38,
+              objectFit: "cover",
+              border: "1px solid #eee",
+            }}
           />
           <div className="flex-grow-1">
-            <div className="fw-semibold">{author?.username || "Deleted User"}</div>
-            <div className="text-muted small mb-1">{new Date(createdAt).toLocaleString()}</div>
-            <div>{content}</div>
+            <div className="fw-semibold">
+              {author?.username || "Deleted User"}
+            </div>
+            <div className="text-muted small mb-1">
+              {new Date(createdAt).toLocaleString()}
+            </div>
+            <div>
+              <div>
+                <RenderContentWithTags text={content} />
+              </div>
+            </div>
 
             {!reachedMaxDepth ? (
               <button
                 type="button"
                 className="btn btn-link btn-sm text-primary ps-0"
                 style={{ fontSize: "0.95em" }}
-                onClick={() => setShowReplyForm((v) => !v)}
+                onClick={() => {
+                  setShowReplyForm((v) => !v);
+                  if (!showReplyForm) {
+                    setReplyText(`@${author?.username} `);
+                  }
+                }}
               >
                 {showReplyForm ? "Cancel Reply" : "Reply"}
               </button>
@@ -93,7 +113,11 @@ export default function CommentItem({
                     onChange={(e) => setReplyText(e.target.value)}
                     maxLength={250}
                   />
-                  <button type="submit" className="btn btn-sm btn-outline-primary" disabled={!replyText.trim()}>
+                  <button
+                    type="submit"
+                    className="btn btn-sm btn-outline-primary"
+                    disabled={!replyText.trim()}
+                  >
                     Post
                   </button>
                 </div>
