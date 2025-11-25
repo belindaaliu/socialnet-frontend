@@ -1,9 +1,10 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useContext } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Post from "./Post";
 import CreatePost from "./CreatePost";
+import { SearchContext } from "../components/SearchContext";
 
 const PAGE_SIZE = 3;
 
@@ -13,13 +14,15 @@ export default function Feed() {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const [trending, setTrending] = useState([]);
-
   // AI Assistant state
   const [question, setQuestion] = useState("");
-  const [history, setHistory] = useState([]);
-  const [answer, setAnswer] = useState("");
+  const [setAnswer] = useState("");
+  const { setSearchQuery, setFilter } = useContext(SearchContext);
   const navigate = useNavigate();
+
+  const [trending, setTrending] = useState([]);
+  const [history, setHistory] = useState([]);
+  
 
   const loadTrending = async () => {
     try {
@@ -68,7 +71,19 @@ export default function Feed() {
     }
 
     loadTrending();
+  }, [fetchMore, offset, posts.length]);
+
+  useEffect(() => {
+    api.get("/posts/trending")
+      .then((res) => setTrending(res.data))
+      .catch((err) => console.error(err));
   }, []);
+
+  const handleTrendingClick = (tag) => {
+    setSearchQuery(tag);
+    setFilter("hashtags");
+    navigate(`/search`);
+  };
 
   const addPostToTop = (post) => {
     if (post.parent_id) {
@@ -170,19 +185,16 @@ export default function Feed() {
 
             <div className="mb-4">
               <h5 className="mb-3">Trending Topics</h5>
-
               <div className="card p-2">
                 {trending.length === 0 ? (
                   <p className="text-muted">No trending topics yet</p>
                 ) : (
-                  trending.map((topic, index) => (
+                  trending.map((topic, i) => (
                     <div
-                      key={index}
+                      key={i}
                       className="d-flex justify-content-between align-items-center border-bottom py-2"
                       style={{ cursor: "pointer" }}
-                      onClick={() =>
-                        navigate(`/search?tag=${encodeURIComponent(topic.tag)}`)
-                      }
+                      onClick={() => handleTrendingClick(topic.tag)}
                     >
                       <span className="fw-bold text-primary">#{topic.tag}</span>
                       <span className="text-muted small">
@@ -196,19 +208,6 @@ export default function Feed() {
           </div>
 
           <div className="col-md-6">
-            <div className="mb-4">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Search #hashtags"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    const value = e.target.value.replace("#", "").trim();
-                    if (value.length > 0) navigate(`/search?tag=${value}`);
-                  }
-                }}
-              />
-            </div>
             <div className="mb-4">
               <CreatePost onCreated={addPostToTop} />
             </div>

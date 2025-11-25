@@ -8,15 +8,17 @@ import AdminUserEdit from "./pages/AdminUserEdit";
 import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import "./App.css";
-import Post from "./pages/Post"; 
+import Post from "./pages/Post";
 import Feed from "./pages/Feed";
-import SearchResults from "./pages/SearchResults";
+import SearchPage from "./pages/SearchPage";
+
 import PostView from "./pages/PostView";
 import CreatePost from "./pages/CreatePost";
 import NotificationPage from "./pages/Notification";
 
-import UserProfile from "./pages/Profile";       // read-only profile view
-import EditProfile from "./pages/EditProfile";   // edit form
+import UserProfile from "./pages/Profile"; // read-only profile view
+import EditProfile from "./pages/EditProfile";
+import { SearchProvider } from "./components/SearchContext"; // edit form
 
 function PrivateRoute({ element, user }) {
   return user ? element : <Login />;
@@ -25,62 +27,72 @@ function PrivateRoute({ element, user }) {
 function App() {
   const [user, setUser] = useState(null);
 
-// Load user from sessionStorage
-useEffect(() => {
-  const storedUser = sessionStorage.getItem("user");
-  if (storedUser) {
-    setUser(JSON.parse(storedUser));
-  }
-}, []);
+  // Load user from sessionStorage
+  useEffect(() => {
+    const storedUser = sessionStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
-const logout = () => {
-  sessionStorage.removeItem("accessToken");
-  sessionStorage.removeItem("refreshToken");
-  sessionStorage.removeItem("user");
-  setUser(null);
-};
+  const logout = () => {
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("user");
+    setUser(null);
+  };
 
+  return (
+    <SearchProvider>
+      <Router>
+        <div className="d-flex flex-column min-vh-100">
+          {/* Navbar always visible */}
+          <Navbar user={user} logout={logout} />
 
- return (
-    <Router>
-      <div className="d-flex flex-column min-vh-100">
-        {/* Navbar always visible */}
-        <Navbar user={user} logout={logout} />
+          {/* Page routes */}
+          <main className="flex-grow-1">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route
+                path="/feed"
+                element={<PrivateRoute user={user} element={<Feed />} />}
+              />
+              <Route path="/post/:postId" element={<Post user={user} />} />
+              <Route path="/posts/:id" element={<PostView />} />
+              <Route
+                path="/post/create"
+                element={<PrivateRoute user={user} element={<CreatePost />} />}
+              />
 
-        {/* Page routes */}
-        <main className="flex-grow-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/feed" element={<PrivateRoute user={user} element={<Feed />} />} />
-            <Route path="/post/:postId" element={<Post user={user} />} />
-            <Route path="/posts/:id" element={<PostView />} />
-            <Route path="/post/create" element={<PrivateRoute user={user} element={<CreatePost />} />} />
+              <Route path="/post/create" element={<CreatePost />} />
 
-            <Route path="/post/create" element={<CreatePost />} />
+              <Route path="/login" element={<Login setUser={setUser} />} />
+              <Route path="/register" element={<Register />} />
 
-            <Route path="/login" element={<Login setUser={setUser} />} />
-            <Route path="/register" element={<Register />} />
+              <Route path="/profile/me" element={<UserProfile />} />
+              <Route path="/profile/:id" element={<UserProfile />} />
 
-            <Route path="/profile/me" element={<UserProfile />} />
-            <Route path="/profile/:id" element={<UserProfile />} />
+              <Route path="/profile/edit" element={<EditProfile />} />
 
-            <Route path="/profile/edit" element={<EditProfile />} />
+              <Route path="/admin" element={<Admin user={user} />} />
+              <Route
+                path="/admin/users/:id"
+                element={<AdminUserEdit user={user} />}
+              />
+              <Route
+                path="/admin/edit-profile"
+                element={<EditProfile user={user} />}
+              />
+              <Route path="/notifications" element={<NotificationPage />} />
 
-            <Route path="/admin" element={<Admin user={user} />} />
-            <Route path="/admin/users/:id" element={<AdminUserEdit user={user} />} />
-            <Route path="/admin/edit-profile" element={<EditProfile user={user} />} />
-            <Route path="/notifications" element={<NotificationPage />} />
+              <Route path="/search" element={<SearchPage />} />
+            </Routes>
+          </main>
 
-            <Route path="/search" element={<SearchResults />} />
-
-
-
-          </Routes>
-        </main>
-
-        <Footer />
-      </div>
-    </Router>
+          <Footer />
+        </div>
+      </Router>
+    </SearchProvider>
   );
 }
 
