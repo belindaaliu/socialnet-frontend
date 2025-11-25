@@ -1,10 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
+import { SearchContext } from "./SearchContext";
 import api from "../services/api"; // axios wrapper
 
 export default function Navbar({ user, logout }) {
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
+  const {setSearchQuery, setFilter } = useContext(SearchContext);
+
+  const [inputValue, setInputValue] = useState("");
 
   useEffect(() => {
     let interval;
@@ -27,6 +31,17 @@ export default function Navbar({ user, logout }) {
     return () => clearInterval(interval); // cleanup
   }, [user]);
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return;
+
+    console.log("Search submitted:", inputValue);
+    setSearchQuery(inputValue);
+    setFilter("posts"); // default search type
+
+    navigate("/search");
+  };
+
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div className="container-fluid">
@@ -34,10 +49,10 @@ export default function Navbar({ user, logout }) {
           className="navbar-brand fw-bold text-primary"
           to={
             !user
-              ? "/"               // logged out → home
+              ? "/" // logged out → home
               : user.role === "admin"
-              ? "/admin"          // admin → admin dashboard
-              : "/feed"           // normal user → feed
+              ? "/admin" // admin → admin dashboard
+              : "/feed" // normal user → feed
           }
         >
           <img
@@ -68,15 +83,46 @@ export default function Navbar({ user, logout }) {
         </button>
 
         <div className="collapse navbar-collapse" id="navbarNav">
+          {/* SEARCH BAR */}
+          {user && (
+            <form
+              className="d-flex mx-auto position-relative"
+              onSubmit={handleSearch}
+            >
+              <div className="input-group input-group-lg" style={{ width: "500px" }}> 
+                <input
+                  type="text"
+                  className="form-control shadow-none rounded-start"
+                  placeholder="Search posts, people, media…"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  style={{ minWidth: "350px" }}
+                />
+
+                {/* BUTTON ON RIGHT */}
+                <button
+                  className="btn btn-outline-primary" 
+                  type="submit"
+                >
+                  <i className="bi bi-search me-1"></i> Search
+                </button>
+              </div>
+            </form>
+          )}
+
           <ul className="navbar-nav ms-auto">
             {/* Logged out (public) */}
             {!user && (
               <>
                 <li className="nav-item">
-                  <Link className="nav-link" to="/login">Login</Link>
+                  <Link className="nav-link" to="/login">
+                    Login
+                  </Link>
                 </li>
                 <li className="nav-item">
-                  <Link className="nav-link" to="/register">Register</Link>
+                  <Link className="nav-link" to="/register">
+                    Register
+                  </Link>
                 </li>
               </>
             )}
@@ -94,8 +140,10 @@ export default function Navbar({ user, logout }) {
                 </li>
 
                 <li className="nav-item position-relative">
-                  <Link className="nav-link d-flex align-items-center" to="/notifications"
-                  onClick={() => setUnreadCount(0)}
+                  <Link
+                    className="nav-link d-flex align-items-center"
+                    to="/notifications"
+                    onClick={() => setUnreadCount(0)}
                   >
                     <i className="bi bi-bell fs-4"></i>
                     {unreadCount > 0 && (
@@ -122,13 +170,23 @@ export default function Navbar({ user, logout }) {
                       src={user.profilePic || "/default-avatar.png"}
                       alt="profile"
                       className="rounded-circle"
-                      style={{ width: "32px", height: "32px", objectFit: "cover" }}
+                      style={{
+                        width: "32px",
+                        height: "32px",
+                        objectFit: "cover",
+                      }}
                     />
                   </button>
-                  <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                  <ul
+                    className="dropdown-menu dropdown-menu-end"
+                    aria-labelledby="profileDropdown"
+                  >
                     {user.role === "admin" ? (
                       <li>
-                        <Link className="dropdown-item" to="/admin/edit-profile">
+                        <Link
+                          className="dropdown-item"
+                          to="/admin/edit-profile"
+                        >
                           Edit Profile
                         </Link>
                       </li>

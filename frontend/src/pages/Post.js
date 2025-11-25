@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { SearchContext } from "../components/SearchContext";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -7,7 +9,10 @@ import {
 } from "react-share";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookmark as solidBookmark } from "@fortawesome/free-solid-svg-icons";
-import {  faBookmark as regularBookmark,  faShareSquare,} from "@fortawesome/free-regular-svg-icons";
+import {
+  faBookmark as regularBookmark,
+  faShareSquare,
+} from "@fortawesome/free-regular-svg-icons";
 import LikeButton from "../components/LikeButton";
 import {
   faFacebookF,
@@ -18,20 +23,57 @@ import {
 import api from "../services/api";
 import "../styles/Post.css";
 
-const PostWrapper = ({ post, children }) => {
-  return <div className="post-card">{children}</div>;
-};
+const PostWrapper = ({ children }) => (
+  <div className="post-card">{children}</div>
+);
 
-export default function Post({ post, onLikeUpdate, showActions = true }) {
+export default function Post({
+  post,
+  onLikeUpdate,
+  showActions = true,
+  onCommentUpdate,
+}) {
   const [liked, setLiked] = useState(post.liked || false);
   const [likeCount, setLikeCount] = useState(post.like_count || 0);
+  const [commentCount, setCommentCount] = useState(post.comment_count || 0);
   const [bookmarked, setBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
+  const { setSearchQuery, setFilter } = useContext(SearchContext);
+
+  const [setComments] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     setLiked(post.liked || false);
     setLikeCount(post.like_count || 0);
+    setCommentCount(post.comment_count || 0);
   }, [post]);
+
+  useEffect(() => {
+    if (post.comment_count !== commentCount) {
+      setCommentCount(post.comment_count || 0);
+    }
+  }, [post.comment_count, commentCount]);
+
+  useEffect(() => {
+    if (onCommentUpdate) {
+      onCommentUpdate.current = (newCount) => {
+        setCommentCount(newCount);
+      };
+    }
+  }, [onCommentUpdate]);
+
+  useEffect(() => {
+    async function loadComments() {
+      try {
+        const res = await api.get(`/posts/${post.id}/comments`);
+        setComments(res.data);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    loadComments();
+  }, [post.id]);
 
   const handleLike = async (e) => {
     e.stopPropagation();
@@ -54,10 +96,36 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
     setBookmarked((prev) => !prev);
   };
 
+  const renderContentWithTags = (text) => {
+    if (!text) return "";
+
+    return text.split(/(#[a-zA-Z0-9_]+)/g).map((part, i) => {
+      if (part.startsWith("#")) {
+        const tag = part.substring(1);
+        return (
+          <span
+            key={i}
+            className="text-primary fw-bold"
+            style={{ cursor: "pointer" }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSearchQuery(tag);
+              setFilter("posts");
+              navigate("/search");
+            }}
+          >
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
-    <PostWrapper post={post}>
+    <PostWrapper>
       <div className="post-meta">
         <Link to={`/profile/${post.author?.id}`} className="author-link">
           <img
@@ -76,12 +144,16 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
         </small>
       </div>
 
-      <Link to={`/posts/${post.id}`} className="post-content-link">
-        <p className="post-content">{post.content}</p>
+      <div
+        className="post-content-link"
+        onClick={() => navigate(`/posts/${post.id}`)}
+        style={{ cursor: "pointer" }}
+      >
+        <p className="post-content">{renderContentWithTags(post.content)}</p>
         {post.image_url && (
           <img src={post.image_url} alt="post" className="post-image" />
         )}
-      </Link>
+      </div>
 
       {showActions && (
         <div className="post-actions">
@@ -92,9 +164,7 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
               likeCount={likeCount}
             />
             {!post.parent_id && (
-              <span className="comment-count">
-                {post.comment_count || 0} comments
-              </span>
+              <span className="comment-count">{commentCount} comments</span>
             )}
           </div>
 
@@ -109,6 +179,7 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
             >
               <FontAwesomeIcon icon={faShareSquare} />
             </button>
+
             {showShareMenu && (
               <div className="share-menu-dialog">
                 <button
@@ -131,7 +202,6 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
                   <FontAwesomeIcon icon={faTwitter} className="brand-icon" />{" "}
                   Twitter
                 </TwitterShareButton>
-
                 <WhatsappShareButton
                   url={postUrl}
                   className="share-option brand-share-btn"
@@ -154,6 +224,19 @@ export default function Post({ post, onLikeUpdate, showActions = true }) {
           </div>
         </div>
       )}
+
+      {/* Comments Section
+      <div className="comments-section mt-3">
+        {comments.map((c) => (
+          <CommentItem
+            key={c.id}
+            comment={c}
+            postId={post.id}
+            onSubmitReply={handleAddReply}
+            depth={1}
+          />
+        ))}
+      </div> */}
     </PostWrapper>
   );
 }

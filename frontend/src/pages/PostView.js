@@ -5,31 +5,6 @@ import Post from "./Post";
 import CommentItem from "../components/CommentItem";
 
 const INITIAL_VISIBLE_COMMENTS = 3;
-const nestComments = (flatComments) => {
-  const commentMap = {};
-  const topLevelComments = [];
-
-  flatComments.forEach((comment) => {
-    comment.replies = [];
-    commentMap[String(comment.id)] = comment;
-  });
-
-  flatComments.forEach((comment) => {
-    const parentCommentId = comment.reply_to_comment_id;
-
-    if (parentCommentId && commentMap[String(parentCommentId)]) {
-      commentMap[String(parentCommentId)].replies.push(comment);
-    } else {
-      topLevelComments.push(comment);
-    }
-  });
-
-  const sortByTime = (a, b) => new Date(a.createdAt) - new Date(b.createdAt);
-  topLevelComments.sort(sortByTime);
-  topLevelComments.forEach((c) => c.replies.sort(sortByTime));
-
-  return topLevelComments;
-};
 
 export default function PostView() {
   const { id } = useParams();
@@ -41,7 +16,6 @@ export default function PostView() {
   const [visibleCommentsCount, setVisibleCommentsCount] = useState(
     INITIAL_VISIBLE_COMMENTS
   );
-  const [nonce, setNonce] = useState(0);
 
   const fetchPost = useCallback(async () => {
     try {
@@ -56,10 +30,7 @@ export default function PostView() {
   const fetchComments = useCallback(async () => {
     try {
       const res = await api.get(`/posts/${id}/comments`);
-      const flatComments = res.data || [];
-      const nestedCommentTree = nestComments(flatComments);
-      setComments(nestedCommentTree);
-      console.log('Nested Comments:', nestedCommentTree);
+      setComments(res.data);
     } catch (err) {
       console.error("Error fetching comments:", err);
       setComments([]);
@@ -85,8 +56,6 @@ export default function PostView() {
     try {
       await api.post(`/posts/${id}/comments`, {
         content: text,
-        // route sets parent_id = :id (post id); only send reply_to_comment_id
-        // parent_id: replyToCommentId ? replyToCommentId : id,
         parent_id: id,
         reply_to_comment_id: replyToCommentId,
       });
@@ -115,9 +84,6 @@ export default function PostView() {
     submitComment(null, text, parentCommentId);
   };
 
-  const visibleComments = comments.slice(0, visibleCommentsCount);
-  const hasMoreComments = comments.length > visibleCommentsCount;
-
   if (isLoading) return <div className="text-center mt-5">Loading...</div>;
   if (!post)
     return <div className="text-center mt-5">Error: Post not found.</div>;
@@ -125,12 +91,10 @@ export default function PostView() {
   return (
     <div className="container mt-4">
       <div className="row">
-        {/* LEFT SIDEBAR (Empty to match feed width) */}
         <div className="col-md-3"></div>
 
-        {/* CENTER AREA – same width as feed */}
         <div className="col-md-6">
-          <div className="card p-3 shadow-sm mb-4">
+          <div className="card p-3 shadow-sm">
             <Post post={post} showActions={true} />
           </div>
 
@@ -151,18 +115,17 @@ export default function PostView() {
               </p>
             ) : (
               <div className="comment-list">
-                {visibleComments.map((c) => (
+                {comments.slice(0, visibleCommentsCount).map((c) => (
                   <CommentItem
-                    // key={`${c.id}-${c.replies.length}`}
-                    key={`${c.id}-${c.replies.length}-${nonce}`}
+                    key={c.id}
                     comment={c}
-                    postId={id}
+                    postId={post.id}
                     onSubmitReply={onSubmitReply}
                     depth={1}
                   />
                 ))}
 
-                {hasMoreComments && (
+                {comments.length > visibleCommentsCount && (
                   <div
                     className="text-primary mt-3"
                     style={{
@@ -207,7 +170,6 @@ export default function PostView() {
           </div>
         </div>
 
-        {/* RIGHT SIDEBAR (empty like feed) */}
         <div className="col-md-3"></div>
       </div>
     </div>
