@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { SearchContext } from "../components/SearchContext";
 import RenderContentWithTags from "../components/RenderContentWithTags";
-
+import { toast } from "react-toastify";
+import ReusableConfirmationModal from "../components/ReusableConfirmationModal";
 import {
   FacebookShareButton,
   TwitterShareButton,
@@ -34,6 +34,9 @@ export default function Post({
   onLikeUpdate,
   showActions = true,
   onCommentUpdate,
+  editable = false,
+  onSave,
+  onDeleted,
 }) {
   const [liked, setLiked] = useState(post.liked || false);
   const [likeCount, setLikeCount] = useState(post.like_count || 0);
@@ -41,9 +44,27 @@ export default function Post({
   const [bookmarked, setBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const { setSearchQuery, setFilter } = useContext(SearchContext);
-
+  const [content, setContent] = useState(post.content || "");
   const [setComments] = useState([]);
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editContent, setEditContent] = useState(content);
+  const [editFile, setEditFile] = useState(null);
+
+  const isOwner = user?.id === post?.author?.id;
+
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const res = await api.get("/users/me");
+        setUser(res.data.user);
+      } catch (err) {
+        console.error("Failed to fetch current user", err);
+      }
+    };
+    fetchCurrentUser();
+  }, []);
 
   useEffect(() => {
     setLiked(post.liked || false);
@@ -77,6 +98,13 @@ export default function Post({
     loadComments();
   }, [post.id]);
 
+  useEffect(() => {
+    setLiked(post.liked || false);
+    setLikeCount(post.like_count || 0);
+    setCommentCount(post.comment_count || 0);
+    setContent(post.content || "");
+  }, [post]);
+
   const handleLike = async (e) => {
     e.stopPropagation();
     try {
@@ -93,15 +121,57 @@ export default function Post({
     }
   };
 
+  const handleSave = async () => {
+    if (!content.trim()) return;
+    try {
+      await api.put(`/posts/${post.id}`, { content });
+      alert("Post updated!");
+    } catch (err) {
+      console.error("Failed to save post:", err);
+    }
+  };
+
   const handleBookmark = (e) => {
     e.stopPropagation();
     setBookmarked((prev) => !prev);
+  };
+
+  const handleEdit = () => {
+    navigate(`/posts/edit/${post.id}`);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await api.delete(`/posts/${post.id}`);
+      toast.success("Post deleted successfully!");
+      onDeleted && onDeleted(post.id);
+      setShowDeleteModal(false);
+    } catch (err) {
+      console.error("Failed to delete post:", err);
+    }
   };
 
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
   return (
     <PostWrapper>
+      {isOwner && (
+        <div className="d-flex justify-content-end gap-2 mt-2">
+          <button
+            className="btn btn-sm btn-outline-primary"
+            onClick={handleEdit}
+          >
+            Edit
+          </button>
+          <button
+            className="btn btn-sm btn-outline-danger"
+            onClick={() => setShowDeleteModal(true)}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+
       <div className="post-meta">
         <Link to={`/profile/${post.author?.id}`} className="author-link">
           <img
@@ -122,18 +192,47 @@ export default function Post({
 
       <div
         className="post-content-link"
-        onClick={() => navigate(`/posts/${post.id}`)}
-        style={{ cursor: "pointer" }}
+        onClick={() => {
+          if (!editable) navigate(`/posts/${post.id}`);
+        }}
+        style={{ cursor: editable ? "text" : "pointer" }}
       >
-        <p className="post-content">
-          <RenderContentWithTags text={post.content} />
-        </p>
+        <div className="post-content">
+          {editable ? (
+            <>
+              <RenderContentWithTags
+                text={content}
+                editable={true}
+                onChange={setContent}
+              />
+              <button
+                className="btn btn-sm btn-outline-primary mt-2"
+                onClick={handleSave}
+                disabled={!content.trim()}
+              >
+                Save Post
+              </button>
+            </>
+          ) : (
+            <RenderContentWithTags text={content} editable={false} />
+          )}
+        </div>
         {post.image_url && (
           <img src={post.image_url} alt="post" className="post-image" />
         )}
       </div>
 
-      {showActions && (
+      <ReusableConfirmationModal
+        visible={showDeleteModal}
+        title="Delete Post"
+        message="Are you sure you want to delete this post? This action cannot be undone."
+        confirmText="Delete"
+        confirmButtonClass="btn-danger"
+        onCancel={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+      />
+
+      {showActions && !editable && (
         <div className="post-actions">
           <div className="left-actions">
             <LikeButton
@@ -202,19 +301,6 @@ export default function Post({
           </div>
         </div>
       )}
-
-      {/* Comments Section
-      <div className="comments-section mt-3">
-        {comments.map((c) => (
-          <CommentItem
-            key={c.id}
-            comment={c}
-            postId={post.id}
-            onSubmitReply={handleAddReply}
-            depth={1}
-          />
-        ))}
-      </div> */}
     </PostWrapper>
   );
 }

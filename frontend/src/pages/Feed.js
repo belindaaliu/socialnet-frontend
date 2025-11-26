@@ -14,6 +14,8 @@ export default function Feed() {
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
+  const [deletingPost, setDeletingPost] = useState(null);
 
   // AI Assistant state
   const [question, setQuestion] = useState("");
@@ -140,63 +142,67 @@ export default function Feed() {
     }
   };
 
-const [friendRequests, setFriendRequests] = useState([]);
+  const [friendRequests, setFriendRequests] = useState([]);
 
-useEffect(() => {
-  const loadRequests = async () => {
+  useEffect(() => {
+    const loadRequests = async () => {
+      try {
+        const res = await api.get("/friends/requests/pending");
+        setFriendRequests(res.data.requests || []);
+      } catch (err) {
+        console.error("Failed to load requests", err);
+      }
+    };
+    loadRequests();
+  }, []);
+
+  const acceptRequest = async (requesterId) => {
     try {
-      const res = await api.get("/friends/requests/pending");
-      setFriendRequests(res.data.requests || []);
+      await api.patch(`/friends/accept/${requesterId}`);
+      setFriendRequests((prev) => prev.filter((r) => r.id !== requesterId));
     } catch (err) {
-      console.error("Failed to load requests", err);
+      console.error("Accept failed", err);
     }
   };
-  loadRequests();
-}, []);
 
-const acceptRequest = async (requesterId) => {
-  try {
-    await api.patch(`/friends/accept/${requesterId}`);
-    setFriendRequests(prev => prev.filter(r => r.id !== requesterId));
-  } catch (err) {
-    console.error("Accept failed", err);
-  }
-};
-
-const declineRequest = async (requesterId) => {
-  try {
-    await api.delete(`/friends/decline/${requesterId}`);
-    setFriendRequests(prev => prev.filter(r => r.id !== requesterId));
-  } catch (err) {
-    console.error("Decline failed", err);
-  }
-};
-
-const [suggestions, setSuggestions] = useState([]);
-
-useEffect(() => {
-  const loadSuggestions = async () => {
+  const declineRequest = async (requesterId) => {
     try {
-      const res = await api.get("/friends/suggestions");
-      setSuggestions(res.data.suggestions || []);
+      await api.delete(`/friends/decline/${requesterId}`);
+      setFriendRequests((prev) => prev.filter((r) => r.id !== requesterId));
     } catch (err) {
-      console.error("Failed to load suggestions", err);
+      console.error("Decline failed", err);
     }
   };
-  loadSuggestions();
-}, []);
 
-const connect = async (id) => {
-  try {
-    await api.post(`/friends/connect/${id}`);
-    setSuggestions(prev =>
-      prev.map(u => u.id === id ? { ...u, friendStatus: "pending" } : u)
-    );
-  } catch (err) {
-    console.error("Connect failed", err);
-  }
-};
+  const [suggestions, setSuggestions] = useState([]);
 
+  useEffect(() => {
+    const loadSuggestions = async () => {
+      try {
+        const res = await api.get("/friends/suggestions");
+        setSuggestions(res.data.suggestions || []);
+      } catch (err) {
+        console.error("Failed to load suggestions", err);
+      }
+    };
+    loadSuggestions();
+  }, []);
+
+  const connect = async (id) => {
+    try {
+      await api.post(`/friends/connect/${id}`);
+      setSuggestions((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, friendStatus: "pending" } : u))
+      );
+    } catch (err) {
+      console.error("Connect failed", err);
+    }
+  };
+
+  const handlePostDeleted = (postId) => {
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+    console.log(`Post ${postId} removed from feed state.`);
+  };
 
   return (
     <div
@@ -216,34 +222,51 @@ const connect = async (id) => {
           {/* Left Sidebar */}
           <div className="col-md-3">
             <div className="mb-4">
-            <h5 className="mb-3">People You May Know</h5>
-            <div className="card p-2">
-              {suggestions.length === 0 ? (
-                <p className="text-muted">No suggestions right now</p>
-              ) : (
-                suggestions.map(u => (
-                  <div key={u.id} className="d-flex justify-content-between align-items-center mb-2">
-                    <div className="d-flex align-items-center">
-                      <img
-                        src={u.profilePic || "/default-avatar.png"}
-                        alt={u.username}
-                        style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 8 }}
-                      />
-                      <Link to={`/profile/${u.id}`} className="fw-bold text-decoration-none text-dark">
-                      {u.firstName} {u.lastName}
-                    </Link>
+              <h5 className="mb-3">People You May Know</h5>
+              <div className="card p-2">
+                {suggestions.length === 0 ? (
+                  <p className="text-muted">No suggestions right now</p>
+                ) : (
+                  suggestions.map((u) => (
+                    <div
+                      key={u.id}
+                      className="d-flex justify-content-between align-items-center mb-2"
+                    >
+                      <div className="d-flex align-items-center">
+                        <img
+                          src={u.profilePic || "/default-avatar.png"}
+                          alt={u.username}
+                          style={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: "50%",
+                            marginRight: 8,
+                          }}
+                        />
+                        <Link
+                          to={`/profile/${u.id}`}
+                          className="fw-bold text-decoration-none text-dark"
+                        >
+                          {u.firstName} {u.lastName}
+                        </Link>
+                      </div>
+                      {u.friendStatus === "pending" ? (
+                        <button className="btn btn-sm btn-secondary" disabled>
+                          Pending
+                        </button>
+                      ) : (
+                        <button
+                          className="btn btn-sm btn-outline-success"
+                          onClick={() => connect(u.id)}
+                        >
+                          Connect
+                        </button>
+                      )}
                     </div>
-                    {u.friendStatus === "pending" ? (
-                      <button className="btn btn-sm btn-secondary" disabled>Pending</button>
-                    ) : (
-                      <button className="btn btn-sm btn-outline-success" onClick={() => connect(u.id)}>Connect</button>
-                    )}
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-
 
             <div className="mb-4">
               <h5 className="mb-3">Trending Topics</h5>
@@ -291,7 +314,11 @@ const connect = async (id) => {
               >
                 {posts.map((p) => (
                   <div className="mb-4" key={p.id}>
-                    <Post post={p} onLikeUpdate={updatePostLike} />
+                    <Post
+                      post={p}
+                      onLikeUpdate={updatePostLike}
+                      onDeleted={handlePostDeleted}
+                    />
                   </div>
                 ))}
               </InfiniteScroll>
@@ -306,31 +333,51 @@ const connect = async (id) => {
 
           {/* Right Sidebar */}
           <div className="col-md-3">
-          <div className="mb-4">
-            <h5 className="mb-3">Friend Requests</h5>
-            <div className="card p-2">
-              {friendRequests.length === 0 ? (
-                <p className="text-muted">No pending requests</p>
-              ) : (
-                friendRequests.map((req) => (
-                  <div key={req.id} className="d-flex justify-content-between align-items-center mb-2">
-                    <div className="d-flex align-items-center">
-                      <img
-                        src={req.profilePic || "/default-avatar.png"}
-                        alt={req.username}
-                        style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 8 }}
-                      />
-                      <span className="fw-bold">{req.firstName} {req.lastName}</span>
+            <div className="mb-4">
+              <h5 className="mb-3">Friend Requests</h5>
+              <div className="card p-2">
+                {friendRequests.length === 0 ? (
+                  <p className="text-muted">No pending requests</p>
+                ) : (
+                  friendRequests.map((req) => (
+                    <div
+                      key={req.id}
+                      className="d-flex justify-content-between align-items-center mb-2"
+                    >
+                      <div className="d-flex align-items-center">
+                        <img
+                          src={req.profilePic || "/default-avatar.png"}
+                          alt={req.username}
+                          style={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: "50%",
+                            marginRight: 8,
+                          }}
+                        />
+                        <span className="fw-bold">
+                          {req.firstName} {req.lastName}
+                        </span>
+                      </div>
+                      <div className="btn-group">
+                        <button
+                          className="btn btn-sm btn-success"
+                          onClick={() => acceptRequest(req.id)}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => declineRequest(req.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
-                    <div className="btn-group">
-                      <button className="btn btn-sm btn-success" onClick={() => acceptRequest(req.id)}>Accept</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => declineRequest(req.id)}>Delete</button>
-                    </div>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
-          </div>
 
             {/* AI Assistant */}
             <div className="mb-4">
@@ -375,6 +422,6 @@ const connect = async (id) => {
           </div>
         </div>
       </div>
-  </div>
+    </div>
   );
 }

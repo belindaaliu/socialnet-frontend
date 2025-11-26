@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import RenderContentWithTags from "./RenderContentWithTags";
 
-
 const MAX_DEPTH_UI = 2;
 
 export default function CommentItem({
@@ -77,13 +76,12 @@ export default function CommentItem({
             <div className="text-muted small mb-1">
               {new Date(createdAt).toLocaleString()}
             </div>
+
             <div>
-              <div>
-                <RenderContentWithTags text={content} />
-              </div>
+              <RenderContentWithTags text={content} editable={false} />
             </div>
 
-            {!reachedMaxDepth ? (
+            {!reachedMaxDepth && (
               <button
                 type="button"
                 className="btn btn-link btn-sm text-primary ps-0"
@@ -97,25 +95,20 @@ export default function CommentItem({
               >
                 {showReplyForm ? "Cancel Reply" : "Reply"}
               </button>
-            ) : (
-              <span className="text-secondary small"></span>
             )}
 
             {showReplyForm && !reachedMaxDepth && (
               <form onSubmit={handleReplySubmit} className="mt-2">
                 <div className="d-flex align-items-center">
-                  <input
+                  <RenderContentWithTags
                     ref={inputRef}
-                    type="text"
-                    className="form-control form-control-sm me-2"
-                    placeholder={`Replying to ${author?.username || "user"}...`}
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    maxLength={250}
+                    editable={true}
+                    text={replyText}
+                    onChange={setReplyText}
                   />
                   <button
                     type="submit"
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn btn-sm btn-outline-primary ms-2"
                     disabled={!replyText.trim()}
                   >
                     Post
