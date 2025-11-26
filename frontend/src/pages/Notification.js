@@ -136,19 +136,22 @@ function timeAgo(date) {
   const past = new Date(date);
   const diff = (now - past) / 1000; // seconds
 
-  const seconds = diff;
-  const minutes = diff / 60;
-  const hours   = diff / 3600;
-  const days    = diff / 86400;
-  const weeks   = diff / (86400 * 7);
-  const months  = diff / (86400 * 30);
-  const years   = diff / (86400 * 365);
+  const seconds = Math.floor(diff);
+  const minutes = Math.floor(diff / 60);
+  const hours   = Math.floor(diff / 3600);
+  const days    = Math.floor(diff / 86400);
+  const weeks   = Math.floor(diff / (86400 * 7));
+  const months  = Math.floor(diff / (86400 * 30));
+  const years   = Math.floor(diff / (86400 * 365));
 
-  if (seconds < 60) return `${Math.floor(seconds)} seconds ago`;
-  if (minutes < 60) return `${Math.floor(minutes)} minutes ago`;
-  if (hours < 24) return `${Math.floor(hours)} hours ago`;
-  if (days < 7) return `${Math.floor(days)} days ago`;
-  if (weeks < 4) return `${Math.floor(weeks)} weeks ago`;
-  if (months < 12) return `${Math.floor(months)} months ago`;
-  return `${Math.floor(years)} years ago`;
+  const plural = (value, unit) => `${value} ${unit}${value === 1 ? "" : "s"} ago`;
+
+  if (seconds < 60) return plural(seconds, "second");
+  if (minutes < 60) return plural(minutes, "minute");
+  if (hours < 24)   return plural(hours, "hour");
+  if (days < 7)     return plural(days, "day");
+  if (weeks < 4)    return plural(weeks, "week");
+  if (months < 12)  return plural(months, "month");
+  return plural(years, "year");
 }
+

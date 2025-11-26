@@ -85,92 +85,104 @@ export default function PostView() {
   };
 
   if (isLoading) return <div className="text-center mt-5">Loading...</div>;
-  if (!post)
-    return <div className="text-center mt-5">Error: Post not found.</div>;
+  if (!post) return <div className="text-center mt-5">Error: Post not found.</div>;
 
   return (
-    <div className="container mt-4">
-      <div className="row">
-        <div className="col-md-3"></div>
-
-        <div className="col-md-6">
-          <div className="card p-3 shadow-sm">
-            <Post post={post} showActions={true} />
+    <div
+      style={{
+        backgroundImage: 'url("/back.jpg")',
+        backgroundSize: "cover",
+        minHeight: "100vh",
+        paddingTop: "50px",
+        paddingBottom: "50px",
+      }}
+    >
+      <div className="container mt-4">
+        <div className="row justify-content-center g-0 ">
+          {/* Left column: Post */}
+          <div className="col-md-6">
+            <div
+              className="card p-3 shadow-sm"
+              style={{ maxWidth: "100%" }} // picture takes 90% of column
+            >
+              <Post post={post} showActions={true} />
+            </div>
           </div>
 
-          <div className="card p-3 shadow-sm">
-            <h5 className="mb-3 border-bottom pb-2">
-              Comments ({post.comment_count})
-            </h5>
+          {/* Right column: Comments */}
+          <div className="col-md-4">
+            <div className="card p-3 shadow-sm h-100">
+              <h5 className="mb-3 border-bottom pb-2">
+                Comments ({post.comment_count})
+              </h5>
 
-            {submitError && (
-              <div className="alert alert-danger" role="alert">
-                {submitError}
-              </div>
-            )}
+              {submitError && (
+                <div className="alert alert-danger" role="alert">
+                  {submitError}
+                </div>
+              )}
 
-            {comments.length === 0 ? (
-              <p className="text-muted">
-                No comments yet. Be the first to comment!
-              </p>
-            ) : (
-              <div className="comment-list">
-                {comments.slice(0, visibleCommentsCount).map((c) => (
-                  <CommentItem
-                    key={c.id}
-                    comment={c}
-                    postId={post.id}
-                    onSubmitReply={onSubmitReply}
-                    depth={1}
+              {comments.length === 0 ? (
+                <p className="text-muted">
+                  No comments yet. Be the first to comment!
+                </p>
+              ) : (
+                <div className="comment-list">
+                  {comments.slice(0, visibleCommentsCount).map((c) => (
+                    <CommentItem
+                      key={c.id}
+                      comment={c}
+                      postId={post.id}
+                      onSubmitReply={onSubmitReply}
+                      depth={1}
+                    />
+                  ))}
+
+                  {comments.length > visibleCommentsCount && (
+                    <div
+                      className="text-primary mt-3"
+                      style={{
+                        cursor: "pointer",
+                        fontSize: "0.9rem",
+                        fontWeight: 500,
+                      }}
+                      onClick={() =>
+                        setVisibleCommentsCount(
+                          (prev) => prev + INITIAL_VISIBLE_COMMENTS
+                        )
+                      }
+                    >
+                      Show {comments.length - visibleCommentsCount} more comment
+                      {comments.length - visibleCommentsCount > 1 ? "s" : ""}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => submitComment(e, commentText)}
+                className="mt-4 pt-3 border-top"
+              >
+                <div className="d-flex">
+                  <input
+                    type="text"
+                    className="form-control me-2"
+                    placeholder="Write a top-level comment..."
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
                   />
-                ))}
-
-                {comments.length > visibleCommentsCount && (
-                  <div
-                    className="text-primary mt-3"
-                    style={{
-                      cursor: "pointer",
-                      fontSize: "0.9rem",
-                      fontWeight: 500,
-                    }}
-                    onClick={() =>
-                      setVisibleCommentsCount(
-                        (prev) => prev + INITIAL_VISIBLE_COMMENTS
-                      )
-                    }
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={!commentText.trim()}
                   >
-                    Show {comments.length - visibleCommentsCount} more comment
-                    {comments.length - visibleCommentsCount > 1 ? "s" : ""}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <form
-              onSubmit={(e) => submitComment(e, commentText)}
-              className="mt-4 pt-3 border-top"
-            >
-              <div className="d-flex">
-                <input
-                  type="text"
-                  className="form-control me-2"
-                  placeholder="Write a top-level comment..."
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={!commentText.trim()}
-                >
-                  Post Comment
-                </button>
-              </div>
-            </form>
+                    Post Comment
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
-
-        <div className="col-md-3"></div>
       </div>
     </div>
   );
