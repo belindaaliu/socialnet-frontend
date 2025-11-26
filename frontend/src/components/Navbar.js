@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState, useContext } from "react";
 import { SearchContext } from "./SearchContext";
-import api from "../services/api"; // axios wrapper
+import api from "../services/api";
 
 export default function Navbar({ user, logout }) {
   const navigate = useNavigate();

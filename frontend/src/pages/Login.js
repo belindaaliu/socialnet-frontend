@@ -73,10 +73,6 @@ export default function Login({ setUser }) {
             Log In
           </button>
 
-          <div className="text-center mb-3">
-            <a href="/forgot" className="text-decoration-none">Forgot account?</a>
-          </div>
-
           <hr />
 
           <button

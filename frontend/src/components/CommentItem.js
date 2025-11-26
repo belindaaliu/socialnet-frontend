@@ -77,8 +77,9 @@ export default function CommentItem({
               {author?.username || "Deleted User"}
             </div>
             <div className="text-muted small mb-1">
-              {new Date(createdAt).toLocaleString()}
+              {createdAt ? timeAgo(createdAt) : "Invalid date"}
             </div>
+
 
             <div>
               <RenderContentWithTags text={content} editable={false} />
@@ -138,4 +139,26 @@ export default function CommentItem({
       )}
     </div>
   );
+}
+
+function timeAgo(date) {
+  const now = new Date();
+  const past = new Date(date);
+  const diff = (now - past) / 1000;
+
+  const seconds = diff;
+  const minutes = diff / 60;
+  const hours = diff / 3600;
+  const days = diff / 86400;
+  const weeks = diff / (86400 * 7);
+  const months = diff / (86400 * 30);
+  const years = diff / (86400 * 365);
+
+  if (seconds < 60) return `${Math.floor(seconds)} seconds ago`;
+  if (minutes < 60) return `${Math.floor(minutes)} minutes ago`;
+  if (hours < 24) return `${Math.floor(hours)} hours ago`;
+  if (days < 7) return `${Math.floor(days)} days ago`;
+  if (weeks < 4) return `${Math.floor(weeks)} weeks ago`;
+  if (months < 12) return `${Math.floor(months)} months ago`;
+  return `${Math.floor(years)} years ago`;
 }

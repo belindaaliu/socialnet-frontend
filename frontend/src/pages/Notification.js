@@ -24,20 +24,6 @@ export default function NotificationPage() {
     fetchNotifications();
   }, []);
 
-  // const acceptRequest = async (actorId, notificationId) => {
-  //   try {
-  //     await api.patch(`/friends/accept/${actorId}`);
-  //     // Mark the notification as handled
-  //     setNotifications((prev) =>
-  //       prev.map((n) =>
-  //         n.id === notificationId ? { ...n, handled: true, type: "friend_confirmed" } : n
-  //       )
-  //     );
-  //   } catch (err) {
-  //     console.error("Accept failed", err);
-  //   }
-  // };
-
   const acceptRequest = async (actorId, notificationId) => {
   try {
     await api.patch(`/friends/accept/${actorId}`);
@@ -82,16 +68,24 @@ export default function NotificationPage() {
 
         {notifications.map((n) => (
           <div key={n.id} className="list-group-item d-flex justify-content-between align-items-center">
+            <div className="d-flex align-items-center">
+            {/* Profile Picture */}
+            <Link to={`/profile/${n.actor?.id}`}>
+              <img
+                src={n.actor?.profilePic || "/default-avatar.png"}
+                alt="profile"
+                className="rounded-circle me-2"
+                style={{ width: "40px", height: "40px", objectFit: "cover" }}
+              />
+            </Link>
+            
             <div>
               <strong>
                 <Link to={`/profile/${n.actor?.id}`}>{n.actor?.username}</Link>
               </strong>{" "}
               {renderNotificationText(n)}
-              <div className="text-muted small">
-                {new Date(n.createdAt).toLocaleString()}
-              </div>
             </div>
-
+            </div>
             {/* Friend request actions */}
             {n.type === "friend_request" && n.friendship?.status === "pending" && (
               <div className="btn-group">
@@ -99,9 +93,6 @@ export default function NotificationPage() {
                 <button className="btn btn-sm btn-outline-danger" onClick={() => declineRequest(n.actor.id, n.id)}>Delete</button>
               </div>
             )}
-
-
-
 
             {!n.is_read && <span className="badge bg-primary rounded-pill">New</span>}
           </div>
@@ -113,20 +104,21 @@ export default function NotificationPage() {
 
 // Helper to render notification text
 function renderNotificationText(n) {
+  const time = timeAgo(n.createdAt);
   switch (n.type) {
     case "post_like":
-      return <>liked your <a href={`/posts/${n.post?.id}`}>post</a> ({truncateWords(n.post?.content, 10)})</>;
+      return <>liked your <a href={`/posts/${n.post?.id}`}>post</a> <span className="text-muted ms-2"> {time}</span> </>;
     case "comment":
-      return <>commented "<span className="text-primary">{n.comment?.content}</span>" on your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>post</a> ({truncateWords(n.post?.content, 10)})</>;
+      return <>commented on your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>post</a> <span className="text-muted ms-2"> {time}</span> </>;
     case "reply":
-      return <>replied "<span className="text-primary">{n.comment?.content}</span>" to your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>comment</a> ({truncateWords(n.post?.content, 10)})</>;
+      return <>replied to your <a href={`/posts/${n.post?.id}#comment-${n.comment?.id}`}>comment</a> <span className="text-muted ms-2"> {time}</span> </>;
     case "friend_request":
       if (n.friendship?.status === "accepted") {
-        return <>confirmed your friend request</>;
+        return <>confirmed your friend request <span className="text-muted ms-2"> {time}</span> </>;
       }
-      return <>sent you a <span className="text-primary">friend request</span></>;
+      return <>sent you a <span className="text-primary">friend request</span> <span className="text-muted ms-2"> {time}</span></>;
   case "friend_confirmed":
-  return <>confirmed your friend request</>;
+  return <>confirmed your friend request <span className="text-muted ms-2"> {time}</span> </>;
     default:
       return "did something";
   }
@@ -137,4 +129,26 @@ function truncateWords(text, limit = 10) {
   const words = text.split(/\s+/);
   if (words.length <= limit) return text;
   return words.slice(0, limit).join(" ") + " ...";
+}
+
+function timeAgo(date) {
+  const now = new Date();
+  const past = new Date(date);
+  const diff = (now - past) / 1000; // seconds
+
+  const seconds = diff;
+  const minutes = diff / 60;
+  const hours   = diff / 3600;
+  const days    = diff / 86400;
+  const weeks   = diff / (86400 * 7);
+  const months  = diff / (86400 * 30);
+  const years   = diff / (86400 * 365);
+
+  if (seconds < 60) return `${Math.floor(seconds)} seconds ago`;
+  if (minutes < 60) return `${Math.floor(minutes)} minutes ago`;
+  if (hours < 24) return `${Math.floor(hours)} hours ago`;
+  if (days < 7) return `${Math.floor(days)} days ago`;
+  if (weeks < 4) return `${Math.floor(weeks)} weeks ago`;
+  if (months < 12) return `${Math.floor(months)} months ago`;
+  return `${Math.floor(years)} years ago`;
 }
