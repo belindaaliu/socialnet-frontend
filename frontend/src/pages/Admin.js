@@ -145,9 +145,9 @@ const genderCounts = users.reduce(
     ],
   };
 
-  // ***************************
+
   //  TOP CITIES BAR CHART
-  // ***************************
+
   const cityCounts = {};
   users.forEach((u) => {
     if (!u.location) return;
@@ -170,9 +170,9 @@ const genderCounts = users.reduce(
     ],
   };
 
-  // *************************************
+
   //  MONTHLY GROWTH LINE CHART
-  // *************************************
+
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
   const monthlyCounts = new Array(12).fill(0);
