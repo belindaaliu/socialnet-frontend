@@ -8,6 +8,9 @@ export default function CommentItem({
   postId,
   onSubmitReply,
   depth = 1,
+  onCommentEdited,
+  onCommentDeleted,
+  onEditClick,
 }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [replyText, setReplyText] = useState("");

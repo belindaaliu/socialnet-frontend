@@ -62,6 +62,8 @@ function App() {
                 <Route path="/post/create" element={ <PrivateRoute user={user} element={<CreatePost />} />} />
                 <Route path="/post/create" element={<CreatePost />} />
                 <Route path="/posts/edit/:id" element={<EditPost />} />
+                <Route path="/comments/edit/:id" element={<EditPost isComment={true} />} />
+
                 <Route path="/login" element={<Login setUser={setUser} />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/profile/me" element={<UserProfile />} />
