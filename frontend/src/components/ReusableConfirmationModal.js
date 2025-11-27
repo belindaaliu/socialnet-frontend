@@ -19,10 +19,10 @@ const ReusableConfirmationModal = ({
     <div className="modal-dialog-custom">
      <h5>{title || "Confirm Action"}</h5>
      <p>{message || "Are you sure you want to proceed?"}</p>
-        <div className="d-flex justify-content-end gap-2 mt-3">
+        <div className="d-flex justify-content-center gap-2 mt-3">
           
           <button 
-            className="btn btn-secondary" 
+            className="btn btn-sm btn-secondary" 
             onClick={(e) => {
               e.stopPropagation(); 
               onCancel();
