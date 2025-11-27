@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import RenderContentWithTags from "./RenderContentWithTags";
 import ReusableConfirmationModal from "./ReusableConfirmationModal";
+import api from "../services/api";
 
 const MAX_DEPTH_UI = 3;
 
@@ -10,7 +11,6 @@ export default function CommentItem({
   onSubmitReply,
   onCommentEdited,
   onCommentDeleted,
-  onEditClick,
   depth = 1,
 }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
@@ -18,7 +18,25 @@ export default function CommentItem({
   const [replies, setReplies] = useState(comment.replies || []);
   const inputRef = useRef(null);
 
+  const [isEditing, setIsEditing] = useState(false);
+  const [editContent, setEditContent] = useState(comment.content);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+
   const { author, content, createdAt } = comment;
+  const isOwner = currentUser?.id === comment?.author?.id;
+
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const res = await api.get("/users/me");
+        setCurrentUser(res.data.user);
+      } catch (err) {
+        setCurrentUser(null);
+      }
+    };
+    fetchCurrentUser();
+  }, []);
 
   useEffect(() => {
     if (showReplyForm && inputRef.current) inputRef.current.focus();
@@ -45,6 +63,33 @@ export default function CommentItem({
     setShowReplyForm(false);
   };
 
+  const handleEditClick = () => {
+    setEditContent(comment.content);
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditContent(comment.content);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editContent.trim() || editContent === comment.content) {
+      setIsEditing(false);
+      return;
+    }
+    const success = await onCommentEdited?.(comment.id, editContent);
+    if (success) {
+      setIsEditing(false);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    await onCommentDeleted?.(comment.id);
+    setShowDeleteModal(false);
+  };
+
+
   const reachedMaxDepth = depth >= MAX_DEPTH_UI;
   const indentSize = Math.min(depth, 5) * 20;
 
@@ -53,6 +98,16 @@ export default function CommentItem({
       className="comment-item mb-3"
       style={{ paddingLeft: `${depth > 1 ? indentSize : 0}px` }}
     >
+      <ReusableConfirmationModal
+        visible={showDeleteModal}
+        title="Delete Comment"
+        message="Are you sure you want to delete this comment? This action cannot be undone."
+        confirmText="Delete"
+        confirmButtonClass="btn-danger"
+        onCancel={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+      />
+
       <div
         className="p-2"
         style={{
@@ -81,12 +136,53 @@ export default function CommentItem({
               {createdAt ? timeAgo(createdAt) : "Invalid date"}
             </div>
 
+            {isOwner && !isEditing && (
+              <div className="d-flex gap-2 mb-2">
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={handleEditClick}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => setShowDeleteModal(true)}
+                >
+                  Delete
+                </button>
+              </div>
+            )}
 
-            <div>
-              <RenderContentWithTags text={content} editable={false} />
-            </div>
+            {isEditing ? (
+              <>
+                <RenderContentWithTags
+                  text={editContent}
+                  editable={true}
+                  onChange={setEditContent}
+                />
+                <div className="d-flex justify-content-end gap-2 mt-2">
+                  <button
+                    className="btn btn-sm btn-secondary"
+                    onClick={handleCancelEdit}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="btn btn-sm btn-success"
+                    onClick={handleSaveEdit}
+                    disabled={!editContent.trim()}
+                  >
+                    Save
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div>
+                <RenderContentWithTags text={content} editable={false} />
+              </div>
+            )}
 
-            {!reachedMaxDepth && (
+      {!isEditing && !reachedMaxDepth && (
               <button
                 type="button"
                 className="btn btn-link btn-sm text-primary ps-0"
@@ -102,7 +198,7 @@ export default function CommentItem({
               </button>
             )}
 
-            {showReplyForm && !reachedMaxDepth && (
+            {!isEditing && showReplyForm && !reachedMaxDepth && (
               <form onSubmit={handleReplySubmit} className="mt-2">
                 <div className="d-flex align-items-center">
                   <RenderContentWithTags
@@ -133,6 +229,8 @@ export default function CommentItem({
               comment={reply}
               postId={postId}
               onSubmitReply={onSubmitReply}
+              onCommentEdited={onCommentEdited}
+              onCommentDeleted={onCommentDeleted}
               depth={depth + 1}
             />
           ))}

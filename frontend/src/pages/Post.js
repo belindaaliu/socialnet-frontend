@@ -153,7 +153,6 @@ export default function Post({
 
   const postUrl = `${window.location.origin}/posts/${post.id}`;
 
-
   return (
     <PostWrapper>
       {isOwner && (
@@ -239,9 +238,11 @@ export default function Post({
               onClick={handleLike}
               likeCount={likeCount}
             />
+
             {!post.parent_id && (
-              <span className="comment-count">{commentCount} comments</span>
-            )}
+                <span className="comment-count">{commentCount} comments</span>
+              )}
+
           </div>
 
           <div className="right-actions">
@@ -304,7 +305,6 @@ export default function Post({
   );
 }
 
-
 function timeAgo(date) {
   const now = new Date();
   const past = new Date(date);
@@ -312,19 +312,20 @@ function timeAgo(date) {
 
   const seconds = Math.floor(diff);
   const minutes = Math.floor(diff / 60);
-  const hours   = Math.floor(diff / 3600);
-  const days    = Math.floor(diff / 86400);
-  const weeks   = Math.floor(diff / (86400 * 7));
-  const months  = Math.floor(diff / (86400 * 30));
-  const years   = Math.floor(diff / (86400 * 365));
+  const hours = Math.floor(diff / 3600);
+  const days = Math.floor(diff / 86400);
+  const weeks = Math.floor(diff / (86400 * 7));
+  const months = Math.floor(diff / (86400 * 30));
+  const years = Math.floor(diff / (86400 * 365));
 
-  const plural = (value, unit) => `${value} ${unit}${value === 1 ? "" : "s"} ago`;
+  const plural = (value, unit) =>
+    `${value} ${unit}${value === 1 ? "" : "s"} ago`;
 
   if (seconds < 60) return plural(seconds, "second");
   if (minutes < 60) return plural(minutes, "minute");
-  if (hours < 24)   return plural(hours, "hour");
-  if (days < 7)     return plural(days, "day");
-  if (weeks < 4)    return plural(weeks, "week");
-  if (months < 12)  return plural(months, "month");
+  if (hours < 24) return plural(hours, "hour");
+  if (days < 7) return plural(days, "day");
+  if (weeks < 4) return plural(weeks, "week");
+  if (months < 12) return plural(months, "month");
   return plural(years, "year");
 }
