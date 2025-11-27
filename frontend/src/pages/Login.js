@@ -30,7 +30,7 @@ export default function Login({ setUser }) {
       if (user.role === "admin") {
       navigate("/admin");
     } else {
-      navigate("/feed");
+      navigate("/posts/friends");
     }
     } catch (err) {
       const msg = err.response?.data?.error || "Login failed";

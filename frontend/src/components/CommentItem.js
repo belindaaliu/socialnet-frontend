@@ -1,16 +1,17 @@
 import React, { useState, useRef, useEffect } from "react";
 import RenderContentWithTags from "./RenderContentWithTags";
+import ReusableConfirmationModal from "./ReusableConfirmationModal";
 
-const MAX_DEPTH_UI = 2;
+const MAX_DEPTH_UI = 3;
 
 export default function CommentItem({
   comment,
   postId,
   onSubmitReply,
-  depth = 1,
   onCommentEdited,
   onCommentDeleted,
   onEditClick,
+  depth = 1,
 }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [replyText, setReplyText] = useState("");

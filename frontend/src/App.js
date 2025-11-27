@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import "./App.css";
 import Post from "./pages/Post";
+import FriendsFeed from "./pages/FriendsFeed";
 import Feed from "./pages/Feed";
 import SearchPage from "./pages/SearchPage";
 import PostView from "./pages/PostView";
@@ -57,6 +58,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/feed" element={<PrivateRoute user={user} element={<Feed />} />} />
+                <Route path="/posts/friends" element={<PrivateRoute user={user} element={<FriendsFeed />} />} />
                 <Route path="/post/:postId" element={<Post user={user} />} />
                 <Route path="/posts/:id" element={<PostView />} />
                 <Route path="/post/create" element={ <PrivateRoute user={user} element={<CreatePost />} />} />
