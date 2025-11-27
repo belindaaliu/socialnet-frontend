@@ -142,15 +142,15 @@ export default function Navbar({ user, logout }) {
                   </Link>
                 </li>
 
-                <li className="nav-item">
+                {/* <li className="nav-item">
                   <Link
                     className="nav-link d-flex align-items-center"
                     to={user.role === "admin" ? "/admin" : "/feed"}
-                  >
+                  > */}
                     {/* <i className="bi bi-house fs-4"></i> */}
-                    <i className="bi bi-people fs-4"></i>
+                    {/* <i className="bi bi-people fs-4"></i>
                   </Link>
-                </li>
+                </li> */}
 
                 <li className="nav-item position-relative">
                   <Link
