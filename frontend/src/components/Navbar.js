@@ -52,7 +52,7 @@ export default function Navbar({ user, logout }) {
               ? "/" // logged out → home
               : user.role === "admin"
               ? "/admin" // admin → admin dashboard
-              : "/feed" // normal user → feed
+              : "/posts/friends" // normal user → feed
           }
         >
           <img
