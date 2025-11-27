@@ -15,7 +15,6 @@ export default function CommentItem({
 }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [replyText, setReplyText] = useState("");
-  const [replies, setReplies] = useState(comment.replies || []);
   const inputRef = useRef(null);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -43,25 +42,14 @@ export default function CommentItem({
   }, [showReplyForm]);
 
   const handleReplySubmit = (e) => {
-    e.preventDefault();
-    if (!replyText.trim()) return;
+  e.preventDefault();
+  if (!replyText.trim()) return;
 
-    const newReply = {
-      id: Date.now(),
-      content: replyText,
-      author: { username: "You", profilePic: "/default-avatar.png" },
-      createdAt: new Date(),
-      parent_id: comment.id,
-      replies: [],
-    };
+  onSubmitReply && onSubmitReply(replyText, comment.id);
 
-    setReplies((prev) => [...prev, newReply]);
-
-    onSubmitReply && onSubmitReply(replyText, comment.id);
-
-    setReplyText("");
-    setShowReplyForm(false);
-  };
+  setReplyText("");
+  setShowReplyForm(false);
+};
 
   const handleEditClick = () => {
     setEditContent(comment.content);
@@ -221,9 +209,9 @@ export default function CommentItem({
         </div>
       </div>
 
-      {replies.length > 0 && (
+      {comment.replies && comment.replies.length > 0 && (
         <div className="replies-container pt-2">
-          {replies.map((reply) => (
+          {comment.replies.map((reply) => (
             <CommentItem
               key={reply.id}
               comment={reply}

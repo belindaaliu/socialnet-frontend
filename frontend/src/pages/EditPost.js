@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { FaImage } from "react-icons/fa";
+import { toast } from "react-toastify";
+
 
 export default function EditPost() {
   const { id } = useParams();
@@ -52,14 +54,15 @@ export default function EditPost() {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      alert("Post updated!");
-      navigate("/feed");
+      toast.success("Post updated successfully!");
+      navigate("/posts/friends");
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.error || "Update failed");
+      toast.error("Failed to update post.");
     }
   };
-
+  
   return (
     <div className="container py-5">
       <h2>Edit Post</h2>

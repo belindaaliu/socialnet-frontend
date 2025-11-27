@@ -41,7 +41,7 @@ export default function Post({
   const [liked, setLiked] = useState(post.liked || false);
   const [likeCount, setLikeCount] = useState(post.like_count || 0);
   const [commentCount, setCommentCount] = useState(post.comment_count || 0);
-  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(post.bookmarked || false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const { setSearchQuery, setFilter } = useContext(SearchContext);
   const [content, setContent] = useState(post.content || "");
@@ -70,6 +70,7 @@ export default function Post({
     setLiked(post.liked || false);
     setLikeCount(post.like_count || 0);
     setCommentCount(post.comment_count || 0);
+    setBookmarked(post.bookmarked || false);
   }, [post]);
 
   useEffect(() => {
@@ -125,15 +126,23 @@ export default function Post({
     if (!content.trim()) return;
     try {
       await api.put(`/posts/${post.id}`, { content });
-      alert("Post updated!");
+      toast.success("Post updated successfully!");
     } catch (err) {
       console.error("Failed to save post:", err);
     }
   };
 
-  const handleBookmark = (e) => {
+  const handleBookmark = async (e) => {
     e.stopPropagation();
-    setBookmarked((prev) => !prev);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await api.post(`/posts/${post.id}/bookmark`, null, {
+        headers: { Authorization: token ? `Bearer ${token}` : "" },
+      });
+      setBookmarked(res.data.bookmarked);
+    } catch (err) {
+      console.error("Failed to toggle bookmark:", err);
+    }
   };
 
   const handleEdit = () => {
@@ -240,12 +249,11 @@ export default function Post({
             />
 
             {!post.parent_id && (
-                <span className="comment-count">{commentCount} comments</span>
-              )}
-
+              <span className="comment-count">{commentCount} comments</span>
+            )}
           </div>
 
-          <div className="right-actions">
+          <div className="right-actions" style={{ position: "relative" }}>
             <button
               className="action-btn"
               onClick={(e) => {
@@ -258,7 +266,10 @@ export default function Post({
             </button>
 
             {showShareMenu && (
-              <div className="share-menu-dialog">
+              <div
+                className="share-menu-dialog"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button
                   onClick={() => navigator.clipboard.writeText(postUrl)}
                   className="share-option"
