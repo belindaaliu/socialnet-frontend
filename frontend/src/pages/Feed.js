@@ -355,9 +355,15 @@ export default function Feed() {
                             marginRight: 8,
                           }}
                         />
-                        <span className="fw-bold">
+                        {/* <span className="fw-bold">
                           {req.firstName} {req.lastName}
-                        </span>
+                        </span> */}
+                        <Link
+                          to={`/profile/${req.id}`}
+                          className="fw-bold text-decoration-none text-dark"
+                        >
+                          {req.firstName} {req.lastName}
+                        </Link>
                       </div>
                       <div className="btn-group">
                         <button

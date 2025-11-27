@@ -86,9 +86,11 @@ export default function Navbar({ user, logout }) {
           {/* SEARCH BAR */}
           {user && (
             <form
-              className="d-flex mx-auto position-relative"
-              onSubmit={handleSearch}
-            >
+            className="d-flex ms-3 align-items-center"
+            onSubmit={handleSearch}
+            style={{ fontSize: "0.9rem" }}
+          >
+
               <div className="input-group input-group-lg" style={{ width: "500px" }}> 
                 <input
                   type="text"
@@ -96,13 +98,14 @@ export default function Navbar({ user, logout }) {
                   placeholder="Search posts, people, media…"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  style={{ minWidth: "350px" }}
+                  style={{ minWidth: "350px", fontSize: "0.95rem" }}
                 />
 
                 {/* BUTTON ON RIGHT */}
                 <button
                   className="btn btn-outline-primary" 
                   type="submit"
+                  style={{ fontSize: "0.95rem" }}
                 >
                   <i className="bi bi-search me-1"></i> Search
                 </button>
