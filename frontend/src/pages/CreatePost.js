@@ -19,29 +19,45 @@ export default function CreatePost({ onCreated }) {
     setError("");
     setFile(f);
   }
-
+  
   async function submit(e) {
-    e.preventDefault();
-    try {
-      const form = new FormData();
-      form.append("content", content);
-      if (file) form.append("image", file);
+  e.preventDefault();
 
-      const res = await api.post("/posts", form);
-
-      onCreated(res.data);
-      setContent("");
-      setFile(null);
-      setError("");
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    } catch (err) {
-      setError(err.response?.data?.error || "Upload failed");
-    }
+  if (!content.trim() && !file) {
+    setError("Post must contain content or an image");
+    return;
   }
 
+  const trimmed = content.trim();
+  if (trimmed && (trimmed.length < 1 || trimmed.length > 5000)) {
+    setError("Content must be between 1 and 5000 characters");
+    return;
+  }
+
+  try {
+    const form = new FormData();
+    form.append("content", content);
+    if (file) form.append("image", file);
+
+    const res = await api.post("/posts", form);
+
+    onCreated(res.data);
+    setContent("");
+    setFile(null);
+    setError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  } catch (err) {
+    const raw = err.response?.data?.error || "Upload failed";
+
+    if (raw.includes("Post must contain content or an image")) {
+      setError("Post must contain content or an image");
+    } else if (raw.includes("Content must be between 1 and 5000 characters")) {
+      setError("Content must be between 1 and 5000 characters");
+    } else {
+      setError("Upload failed");
+    }
+  }
+}
   return (
     <div className="create-post">
       <form onSubmit={submit}>
