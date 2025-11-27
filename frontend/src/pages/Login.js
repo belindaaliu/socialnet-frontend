@@ -72,8 +72,11 @@ export default function Login({ setUser }) {
           <button type="submit" className="btn btn-primary w-100 mb-3">
             Log In
           </button>
-
           <hr />
+          <p className="text-center mb-2">
+              Don't have an account? Create one now!
+            </p>
+          
 
           <button
             type="button"
