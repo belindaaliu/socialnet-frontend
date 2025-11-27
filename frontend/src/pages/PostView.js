@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import api from "../services/api";
 import Post from "./Post";
 import CommentItem from "../components/CommentItem";
+import ErrorPage from "../pages/ErrorPage";
+import NotFound from "../pages/NotFound";
 
 const INITIAL_VISIBLE_COMMENTS = 3;
 
@@ -13,6 +15,7 @@ export default function PostView() {
   const [commentText, setCommentText] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [submitError, setSubmitError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [visibleCommentsCount, setVisibleCommentsCount] = useState(
     INITIAL_VISIBLE_COMMENTS
   );
@@ -105,7 +108,8 @@ export default function PostView() {
   };
 
   if (isLoading) return <div className="text-center mt-5">Loading...</div>;
-  if (!post) return <div className="text-center mt-5">Error: Post not found.</div>;
+  if (notFound) return <NotFound />;        
+if (!post)   return <ErrorPage message="Failed to load this post." />;
 
   return (
     <div

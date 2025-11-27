@@ -1,6 +1,8 @@
+
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 import Footer from "./components/footer";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
@@ -79,6 +81,8 @@ function App() {
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/bookmarks" element={<BookmarksPage />} />
 
+
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
 
