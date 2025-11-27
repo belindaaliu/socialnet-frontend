@@ -85,6 +85,26 @@ export default function PostView() {
     submitComment(null, text, parentCommentId);
   };
 
+  const handleCommentEdited = async (commentId, newContent) => {
+    try {
+      await api.put(`/posts/comments/${commentId}`, { content: newContent });
+      await fetchComments();
+      return true;
+    } catch (err) {
+      console.error("Failed to edit comment:", err);
+      return false;
+    }
+  };
+
+  const handleCommentDeleted = async (commentId) => {
+    try {
+      await api.delete(`/posts/comments/${commentId}`);
+      await fetchComments();
+    } catch (err) {
+      console.error("Failed to delete comment:", err);
+    }
+  };
+
   if (isLoading) return <div className="text-center mt-5">Loading...</div>;
   if (!post) return <div className="text-center mt-5">Error: Post not found.</div>;
 
@@ -135,6 +155,8 @@ export default function PostView() {
                       comment={c}
                       postId={post.id}
                       onSubmitReply={onSubmitReply}
+                      onCommentEdited={handleCommentEdited}
+                      onCommentDeleted={handleCommentDeleted}
                       depth={1}
                     />
                   ))}
