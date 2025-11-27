@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom'; // Import ReactDOM for Portals
+import ReactDOM from 'react-dom'; 
 
 const ReusableConfirmationModal = ({
   visible,
@@ -12,11 +12,9 @@ const ReusableConfirmationModal = ({
 }) => {
  if (!visible) return null;
 
-  // Ensure a portal root exists in the main index.html (e.g., <div id="portal-root"></div>)
   const portalRoot = document.getElementById('portal-root') || document.body;
 
   return ReactDOM.createPortal(
-   // 1. Stop propagation when clicking on the backdrop itself (Still important)
    <div className="modal-backdrop-custom" onClick={(e) => e.stopPropagation()}> 
     <div className="modal-dialog-custom">
      <h5>{title || "Confirm Action"}</h5>

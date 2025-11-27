@@ -6,7 +6,7 @@ import api from "../services/api";
 export default function Navbar({ user, logout }) {
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
-  const {setSearchQuery, setFilter } = useContext(SearchContext);
+  const { setSearchQuery, setFilter } = useContext(SearchContext);
 
   const [inputValue, setInputValue] = useState("");
 
@@ -86,12 +86,14 @@ export default function Navbar({ user, logout }) {
           {/* SEARCH BAR */}
           {user && (
             <form
-            className="d-flex ms-3 align-items-center"
-            onSubmit={handleSearch}
-            style={{ fontSize: "0.9rem" }}
-          >
-
-              <div className="input-group input-group-lg" style={{ width: "500px" }}> 
+              className="d-flex ms-3 align-items-center"
+              onSubmit={handleSearch}
+              style={{ fontSize: "0.9rem" }}
+            >
+              <div
+                className="input-group input-group-lg"
+                style={{ width: "500px" }}
+              >
                 <input
                   type="text"
                   className="form-control shadow-none rounded-start"
@@ -103,7 +105,7 @@ export default function Navbar({ user, logout }) {
 
                 {/* BUTTON ON RIGHT */}
                 <button
-                  className="btn btn-outline-primary" 
+                  className="btn btn-outline-primary"
                   type="submit"
                   style={{ fontSize: "0.95rem" }}
                 >
@@ -204,11 +206,18 @@ export default function Navbar({ user, logout }) {
                         </Link>
                       </li>
                     ) : (
-                      <li>
-                        <Link className="dropdown-item" to="/profile/me">
-                          Profile
-                        </Link>
-                      </li>
+                      <>
+                        <li>
+                          <Link className="dropdown-item" to="/profile/me">
+                            Profile
+                          </Link>
+                        </li>
+                        <li>
+                          <Link className="dropdown-item" to="/bookmarks">
+                            Bookmarks
+                          </Link>
+                        </li>
+                      </>
                     )}
                     <li>
                       <button

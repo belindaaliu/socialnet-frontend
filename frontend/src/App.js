@@ -13,6 +13,7 @@ import FriendsFeed from "./pages/FriendsFeed";
 import Feed from "./pages/Feed";
 import SearchPage from "./pages/SearchPage";
 import PostView from "./pages/PostView";
+import BookmarksPage from "./pages/BookmarksPage";
 import CreatePost from "./pages/CreatePost";
 import NotificationPage from "./pages/Notification";
 import UserProfile from "./pages/Profile";
@@ -76,6 +77,8 @@ function App() {
                 <Route path="/admin/edit-profile" element={<EditProfile user={user} />} />
                 <Route path="/notifications" element={<NotificationPage />} />
                 <Route path="/search" element={<SearchPage />} />
+                <Route path="/bookmarks" element={<BookmarksPage />} />
+
               </Routes>
             </main>
 

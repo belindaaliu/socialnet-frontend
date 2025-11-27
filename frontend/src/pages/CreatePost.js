@@ -27,7 +27,6 @@ export default function CreatePost({ onCreated }) {
       form.append("content", content);
       if (file) form.append("image", file);
 
-      // const token = localStorage.getItem('token');
       const res = await api.post("/posts", form);
 
       onCreated(res.data);
